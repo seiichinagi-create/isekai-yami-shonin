@@ -63,7 +63,7 @@ function tiersOf(known) {
 function play(karma, pickRule, seed) {
   R = mulberry(seed);
   const s = { gold: 0, people: P.people_start, susp: 0, contracts: [], heard: new Set(), known: new Set(), knownWeek: {}, karma: [], stuck: 0, nextgen: 0, lost: null, transfers: 0, holds: 0, offers: 0,
-    comp: new Set(), sharedWeeks: 0, compGold: 0, compSusp: 0 };
+    hist: [], comp: new Set(), sharedWeeks: 0, compGold: 0, compSusp: 0 };
   let tier = tiersOf(s.known);
 
   function resolve(week) {
@@ -147,7 +147,14 @@ function play(karma, pickRule, seed) {
       else if (karma === "push") mode = "push";
       else if (karma === "balanced") {
         // the people gauge is only readable after T2; before that it is a guess
-        if (tier.T2) mode = s.people > P.people_floor_for_balanced ? "push" : "hold";
+        const seen = P.people_gauge_visible_tier === 0 || tier["T" + P.people_gauge_visible_tier];
+        // the ledger shows the town with a lag and noise; knowing T2 shows the cause directly
+        let obs = s.people;
+        if (!tier.T2) {
+          const h = s.hist[Math.max(0, s.hist.length - 1 - P.people_gauge_lag_weeks)];
+          obs = (h === undefined ? s.people : h) + P.people_gauge_noise * (2 * R() - 1);
+        }
+        if (seen) mode = obs > P.people_floor_for_balanced ? "push" : "hold";
         else mode = R() < P.blind_push_share ? "push" : "hold";
       }
       if (!mode) continue;
@@ -219,6 +226,7 @@ function play(karma, pickRule, seed) {
 
     s.susp = Math.max(0, s.susp - P.suspicion_decay_per_week * (tier.T3 ? P.suspicion_decay_mult_T3 : 1));
     s.people = Math.min(P.people_start, s.people + P.people_regen_per_week);
+    s.hist.push(s.people);
     if (s.people <= 0) s.lost = "world";
     else if (s.susp >= P.suspicion_limit) s.lost = "arrest";
   }

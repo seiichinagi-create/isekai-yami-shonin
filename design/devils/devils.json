@@ -63,6 +63,11 @@
   "comp_counterintel_devils": [45],
   "comp_counterintel_mark_mult": 0.3,
   "comp_visible": 1,
+  "people_gauge_visible_tier": 0,
+  "people_gauge_note": "人々の目盛りが見え始める段。0=最初から(様子は見て分かる) / 2=T2 から(旧案)",
+  "people_gauge_lag_weeks": 6,
+  "people_gauge_noise": 20,
+  "people_gauge_lag_note": "帳場の統計で見える人々の様子の遅れ(週)とぶれ(目盛り)。裏の規則(T2)を知ると遅れもぶれも消える=原因が直接見える",
   "non_transferable_vices": ["B24"],
   "non_transferable_note": "移せない業(37の代償 B24=移せる先なし・11-07 オーナー裁定で採用)。押し付けを選んでも抱えるしかない"
  },
