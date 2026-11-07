@@ -379,6 +379,27 @@
     {id:"nez",   n:"古物商ネズ", d:"安くしか買わない。",                          norm:[0.30,0.50], cur:[0.10,0.25], p:1.0},
     {id:"dboy",  n:"D-BOY",    d:"訳ありの品ばかり集める。売っているところは見たことがない。", norm:[0,0], cur:[0.45,0.80], p:0.8, notDboy:true}
   ];
+  /* ========== 持ち込みのしるし(自分で見抜く手がかり) ========== */
+  // 未鑑定の持ち込みには、見て分かる様子が付く。どれも確実ではない(封の印だけは別)。
+  // 3つ(誰が持ち込むか・包み・様子)は周回ごとに配り直す。封の印だけは周回しても変わらず、出れば必ず呪物。
+  var WRAPS = ["布包み", "木箱", "革袋"];
+  var MANNERS = ["早く手放したがる", "値にこだわる", "口数が少ない"];
+  var TELL_P = 0.55;                          // 呪物が、その周の「しるし」の包み・様子をまとう率(呪われていない品は3つに均等)
+  var CARRIER_MULT = 2.2, CARRIER_OTHER = 0.7; // その周の「運び手」は呪物を持ち込みやすい / ほかの者は持ち込みにくい
+  var CARRIERS = ["duna", "yan", "mira"];      // 運び手になりうる者(浅い階しか潜らないカイは外す)
+  var SEAL_P = 0.30;                           // 呪物の封に、持ち主のものでない印が付いている率(呪われていない品には付かない)
+  var ADAPT_AFTER = 3;                         // 呪物を断られた回数がこれに届くと、持ち込む側がやり方を変える
+  function drawTells(old){
+    var other = function(a, v){ var c = a.filter(function(x){ return x !== v; }); return pick(c.length ? c : a); };
+    return {carrier: old ? other(CARRIERS, old.carrier) : pick(CARRIERS),
+            wrap: old ? other(WRAPS, old.wrap) : pick(WRAPS),
+            manner: old ? other(MANNERS, old.manner) : pick(MANNERS)};
+  }
+  function tellOf(list, mark, cursed){
+    if(cursed && Math.random() < TELL_P) return mark;
+    return cursed ? pick(list.filter(function(x){ return x !== mark; })) : pick(list);
+  }
+
   var TRIGGER_TEXT = {appraise:"鑑定に出すと来る", market:"市場や競りで品が動くと来る", delve:"深い階の品を買うと来る",
     info:"占い師の辻に来る", frontline:"前線への徴発に来る", permit:"組合の役員選びに来る", export:"隊商の荷集めに来る",
     intrigue:"競合の値下げ騒ぎに来る", play:"歌比べに来る", craft:"増築の話に来る"};
@@ -445,19 +466,26 @@
       chapter:1, ch2Start:null, interlude:null,
       folk:FOLK_START, susp:0, hist:[], curseLog:{}, pushesThisWeek:0,
       contracts:[], visitors:[], heard:{}, known:{}, notes:{}, acts:{}, rumor:null, met:[],
-      lots:[], rivals:{}
+      lots:[], rivals:{},
+      tells:drawTells(null), seenLog:[], wary:{}, away:{}, adaptNote:[]
     };
   }
   // 古いセーブに業と悪魔の側の欄を足す(値は黙って変えない。欄が無いものだけ)
   function upgrade(s){
     var f = fresh(s.diff || "normal");
-    ["chapter","ch2Start","interlude","folk","susp","hist","curseLog","pushesThisWeek","contracts","visitors","heard","known","notes","acts","rumor","met","lots","rivals"]
+    ["chapter","ch2Start","interlude","folk","susp","hist","curseLog","pushesThisWeek","contracts","visitors","heard","known","notes","acts","rumor","met","lots","rivals","tells","seenLog","wary","away","adaptNote"]
       .forEach(function(k){ if(s[k] === undefined) s[k] = f[k]; });
     return s;
   }
 
   /* ========== 業と理解の段 ========== */
   function isCursed(st){ return !!(st.item.x && !st.cleansed); }
+  // 未鑑定で持ち込まれた品の正体が分かったら、帳場に書き留める(統計の「持ち込みの見立て」)
+  function noteSeen(st){
+    if(!st.look || st.tallied) return;
+    st.tallied = true;
+    S.seenLog.push({w:S.week, who:st.who, c:st.item.c, wrap:st.look.wrap, manner:st.look.manner, seal:!!st.look.seal, x:!!st.item.x});
+  }
   function valOf(st){ return Math.max(0, (st.item.x ? st.item.look : st.item.v) - (st.cut || 0)); }
   function timingOf(it){ return (it.vice && DD.vice_timing[it.vice]) || "later"; }
   function knownCount(layer){ var n = 0; for(var k in S.known){ var f = fact(k); if(f && f.layer === layer) n++; } return n; }
@@ -601,13 +629,14 @@
   /* ========== 迷宮の階 ========== */
   // 探索階 + ずれ の階の品を引く。その階に品が無ければ、浅いほうへ探す。
   function pickDungeon(p){
+    var cm = p.id ? (S.tells && S.tells.carrier === p.id ? CARRIER_MULT : CARRIER_OTHER) : 1;
     var e = Math.min(S.depth, p.reach);
     var r = Math.random();
     var f = e + (r < SHIFT2 ? 2 : (r < SHIFT2 + SHIFT1 ? 1 : 0));
     for(; f >= 1; f--){
       var pool = ITEMS.filter(function(x){ return x.f === f; });
       if(pool.length){
-        var wt = function(x){ return (x.w || 1) * (x.x && S.chapter >= 2 ? CH2_CURSE_MULT : 1); };
+        var wt = function(x){ return (x.w || 1) * (x.x ? (S.chapter >= 2 ? CH2_CURSE_MULT : 1) * cm : 1); };
         var tot = pool.reduce(function(a, x){ return a + wt(x); }, 0), r2 = Math.random() * tot;
         for(var j = 0; j < pool.length; j++){ r2 -= wt(pool[j]); if(r2 < 0) return pool[j]; }
         return pool[pool.length - 1];
@@ -660,10 +689,15 @@
     if(unknown) est = Math.max(3, Math.round(est / 5) * 5);
 
     var hunch = it.x && Math.random() < curseEye();
+    var look = null;
+    if(unknown){
+      var cu = !!it.x;
+      look = {wrap: tellOf(WRAPS, S.tells.wrap, cu), manner: tellOf(MANNERS, S.tells.manner, cu), seal: cu && Math.random() < SEAL_P};
+    }
 
     return {
       id: uid++, who: pid, item: it,
-      unknown: unknown, ask: ask, est: est, blind: blind, hunch: hunch
+      unknown: unknown, ask: ask, est: est, blind: blind, hunch: hunch, look: look
     };
   }
 
@@ -673,6 +707,7 @@
       var p = PEOPLE[i], r = rel(p.id);
       var show = p.id === "mira" ? 0.55 : 0.82 + r.rel*0.03;
       if(r.rel <= -4) show -= 0.35;
+      if(S.away[p.id] && S.away[p.id] >= S.week) continue;   // やり方を変える間は来ない
       if(Math.random() > show) continue;
       var n = Math.round(rnd(p.cnt[0], p.cnt[1] + 0.49));
       for(var k=0;k<n;k++) S.offers.push(makeOffer(p.id));
@@ -766,7 +801,7 @@
     if(o.item.f && o.item.f >= 2) S.acts.delve = 1;   // 深い階の品を買った = 深層の冒険者と関わった
     S.stock.push({
       id: uid++, item: o.item, cost: price,
-      unknown: o.unknown, hunch: o.hunch,
+      unknown: o.unknown, hunch: o.hunch, who: o.who, look: o.look,
       shelf: null, revealed: !o.unknown
     });
     S.offers.splice(i,1);
@@ -779,6 +814,18 @@
     if(i < 0) return;
     var o = S.offers[i];
     rel(o.who).rel -= 0.5;
+    if(o.item.x){
+      // 呪物を断られた。向こうは「見抜く店」だと覚える。重なるとやり方を変える(しるしを配り直す)
+      S.wary[o.who] = (S.wary[o.who] || 0) + 1;
+      var tot = 0; for(var k in S.wary) tot += S.wary[k];
+      if(tot >= ADAPT_AFTER){
+        var worst = Object.keys(S.wary).sort(function(a, b){ return S.wary[b] - S.wary[a]; })[0];
+        S.tells = drawTells(S.tells);
+        S.wary = {};
+        S.away[worst] = S.week + 1;
+        S.adaptNote.push(person(worst).n + "が、こちらの顔色を見るようになった。しばらく来ないかもしれない");
+      }
+    }
     S.offers.splice(i,1);
     render(); save();
   }
@@ -795,6 +842,7 @@
     if(c > S.gold){ note("鑑定料が払えない。"); render(); return; }
     S.gold -= c;
     st.revealed = true; st.unknown = false;
+    noteSeen(st);
     S.acts.appraise = 1;
     learn(2);
     note(st.item.x
@@ -823,6 +871,7 @@
     var take, msg;
     if(!st.revealed){
       take = Math.round(truthOf(st) * 0.40);
+      noteSeen(st);
       learn(1);
       msg = st.item.x
         ? ("市場は「" + st.item.n + "」を見抜いた。呪物は引き取らない。0 G。")
@@ -848,7 +897,7 @@
     var st = S.stock[i];
     var fee = 30;
     S.gold -= fee;
-    if(!st.revealed){ st.revealed = true; learn(2); }
+    if(!st.revealed){ st.revealed = true; noteSeen(st); learn(2); }
     if(isCursed(st)) logCurse(st.item).burned += 1;
     S.stock.splice(i,1);
     note("処分料 " + g(fee) + " G。「" + st.item.n + "」は炉に入れた。");
@@ -879,6 +928,8 @@
       }
     }
     if(!lines.length) lines.push({t:"店頭 ― 売れず", a:0, s:0});
+    (S.adaptNote || []).forEach(function(t){ lines.push({t:"噂 ― " + t, a:0, s:0}); });
+    S.adaptNote = [];
     income -= resolveAuction(lines, S.gold + income);
 
     // 抱えた業の取り立て。済めば呪いは抜け、見かけどおりの品になる
@@ -992,6 +1043,8 @@
         ? '<span class="item-name unk">? ' + esc(o.item.c) + '</span><span class="chip unk">未鑑定</span>'
         : '<span class="item-name">' + esc(o.item.n) + '</span>';
       if(o.hunch) name += S.sight ? '<span class="chip cursed">呪われている</span>' : '<span class="chip warn">嫌な感じがする</span>';
+      var lk = o.look ? '<div class="item-note">' + esc(o.look.wrap) + '・' + esc(o.look.manner) +
+        (o.look.seal ? '・<strong>封に、持ち主のものでない印がある</strong>' : '') + '</div>' : '';
 
       var rv = rel(o.who).rel;
       var mood = rv >= 2 ? "よく来る" : (rv <= -2 ? "不機嫌" : "ふつう");
@@ -999,7 +1052,7 @@
         '<div class="row-head">' +
           '<div class="who">' + esc(p.n) + '<br><span style="opacity:.75">' + mood + '</span></div>' +
           '<div class="item">' + name +
-            '<div class="item-note">' + esc(p.d) + '</div>' +
+            '<div class="item-note">' + esc(p.d) + '</div>' + lk +
             '<div class="figs">' +
               '<div class="fig"><span class="k">言い値</span><span class="v num ask">' + g(o.ask) + ' G</span></div>' +
               '<div class="fig"><span class="k">' + (o.unknown ? "こちらの見立て" : "正価") + '</span><span class="v num est">' + estLine(o) + '</span></div>' +
@@ -1267,13 +1320,34 @@
         var ds = c.delays.length ? c.delays.slice().sort(function(a, b){ return a - b; }).join("・") : "―";
         return '<tr><td>' + esc(k) + '</td><td class="n">' + c.pushed + '</td><td class="n">' + c.held + '</td><td class="n">' + c.burned + '</td><td class="num">' + ds + '</td><td>' + (c.devils.length ? esc(c.devils.join("・")) : "―") + '</td></tr>';
       }).join("") + '</tbody></table></div>' : '<div class="item-note" style="margin-top:10px">呪われた品はまだ扱っていない。</div>';
+    var sl = S.seenLog || [];
+    var sv = '';
+    if(sl.length){
+      var recent = S.week - 8;
+      var group = function(label, key, vals, fmt){
+        return vals.map(function(v, i){
+          var all = sl.filter(function(e){ return e[key] === v; }), rc = all.filter(function(e){ return e.w > recent; });
+          if(!all.length) return '';
+          var xa = all.filter(function(e){ return e.x; }).length, xr = rc.filter(function(e){ return e.x; }).length;
+          var pc = function(a, b){ return b ? Math.round(100 * a / b) + '%' : '―'; };
+          return '<tr><td>' + esc(label) + '</td><td>' + esc(fmt ? fmt(v) : v) + '</td><td class="n">' + all.length + '</td><td class="n">' + xa + '</td><td class="n">' + pc(xa, all.length) + '</td><td class="n">' + (rc.length ? xr + '/' + rc.length : '―') + '</td></tr>';
+        }).join('');
+      };
+      var cats = []; sl.forEach(function(e){ if(cats.indexOf(e.c) < 0) cats.push(e.c); });
+      sv = '<div class="tally-wrap" style="margin-top:14px"><table class="tally"><thead><tr><th>持ち込みの見立て</th><th></th><th>正体が分かった</th><th>うち呪物</th><th>割合</th><th>直近8週</th></tr></thead><tbody>' +
+        group("持ち込んだ者", "who", PEOPLE.map(function(p){ return p.id; }), function(id){ return person(id).n; }) +
+        group("包み", "wrap", WRAPS) + group("様子", "manner", MANNERS) +
+        group("封の印", "seal", [true, false], function(b){ return b ? "持ち主のものでない印" : "印なし"; }) +
+        group("品の種類", "c", cats) +
+        '</tbody></table></div><div class="item-note">未鑑定で引き取り、鑑定・市場・炉で正体が分かった品だけを数えている。</div>';
+    }
     var rk = Object.keys(S.rivals);
     var rv = rk.length ? '<div class="tally-wrap" style="margin-top:14px"><table class="tally"><thead><tr><th>競り相手</th><th>競った</th><th>こちらが取った</th><th>向こうが取った</th><th>最後に競った品</th></tr></thead><tbody>' +
       rk.map(function(k){
         var r = S.rivals[k], who = RIVALS.filter(function(x){ return x.id === k; })[0];
         return '<tr><td>' + esc(who ? who.n : k) + (who ? '<div class="item-note">' + esc(who.d) + '</div>' : '') + '</td><td class="n">' + r.meet + '</td><td class="n">' + r.lostToYou + '</td><td class="n">' + r.beatYou + '</td><td>' + esc(r.last) + '</td></tr>';
       }).join("") + '</tbody></table></div>' : '';
-    document.getElementById("stats").innerHTML = svg + legend + tbl + rv;
+    document.getElementById("stats").innerHTML = svg + legend + tbl + sv + rv;
   }
 
   /* ---- 帳面: 聞いた口ぶりを話ごとに束ねる。規則の文は出さない(プレイヤーが書く) ---- */

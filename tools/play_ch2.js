@@ -4,6 +4,7 @@
 //   node tools/play_ch2.js prototype/ledger.html <seed> <clean|push|hold|mix> [outSave.json] [games]
 //   games > 0: batch statistics. games omitted: one verbose game (outSave = its final state).
 // Env: OVR="PUSH_FOLK=8,CAP_CH2=3" rewrites constants; STOP_WEEK=n stops a single game early;
+//      READ=1 (clean/hold) reads the tells from its own ledger and refuses offers that look cursed;
 //      NOBID=1 never bids at the auction; NOCURSEBID=1 bids on normal lots only; GREEDY=1 bids on every cursed lot.
 "use strict";
 const fs = require("fs");
@@ -18,7 +19,7 @@ const dm = html.match(/<script type="application\/json" id="devils-data">([^<]*)
   src = src.replace(re, "$1" + v);
 });
 src = src.replace("function render(){", "function render(){ if(globalThis.__NORENDER) return;");
-src = src.replace("  start(null);\n})();", "  globalThis.__G = {get S(){return S;}, set S(v){S=v;}, get uid(){return uid;}, fresh:fresh, newWeek:newWeek, buy:buy, appraise:appraise, toShelf:toShelf, toMarket:toMarket, endWeek:endWeek, apprCost:apprCost, holdItem:holdItem, contract:contract, cut:cut, goTown:goTown, discard:discard, tier:tier, tierLv:tierLv, isCursed:isCursed, cap:cap, devil:devil, leads:leads, callable:callable, setBid:setBid, itemOfVice:itemOfVice};\n})();");
+src = src.replace("  start(null);\n})();", "  globalThis.__G = {get S(){return S;}, set S(v){S=v;}, get uid(){return uid;}, fresh:fresh, newWeek:newWeek, buy:buy, appraise:appraise, toShelf:toShelf, toMarket:toMarket, endWeek:endWeek, apprCost:apprCost, holdItem:holdItem, contract:contract, cut:cut, goTown:goTown, discard:discard, tier:tier, tierLv:tierLv, isCursed:isCursed, cap:cap, devil:devil, leads:leads, callable:callable, setBid:setBid, itemOfVice:itemOfVice, refuse:refuse};\n})();");
 if (!src.includes("__G")) throw new Error("hook");
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const dummy = () => ({ style: {}, dataset: {}, textContent: "", innerHTML: "", className: "", hidden: false, addEventListener() {}, remove() {}, appendChild() {}, focus() {}, closest() { return null; } });
@@ -30,6 +31,20 @@ globalThis.__NORENDER = true;
 const G = globalThis.__G;
 
 const BID = process.env.NOBID ? 0 : 1;
+// naive Bayes over the shop's own record of unknown offers whose nature became known
+function looksCursed(S, o) {
+  if (o.look.seal) return true;
+  const L = S.seenLog || [], X = L.filter(e => e.x), C = L.filter(e => !e.x);
+  if (L.length < 6) return false;
+  let odds = (X.length + 1) / (C.length + 1);
+  const feat = [["who", o.who, 4], ["wrap", o.look.wrap, 3], ["manner", o.look.manner, 3]];
+  for (const [k, v, n] of feat) {
+    const px = (X.filter(e => e[k] === v).length + 1) / (X.length + n);
+    const pc = (C.filter(e => e[k] === v).length + 1) / (C.length + n);
+    odds *= px / pc;
+  }
+  return odds > +(process.env.READ_ODDS || 1);
+}
 function play(seed, verbose) {
   Math.random = mulberry(seed);
   G.S = G.fresh("normal"); G.newWeek();
@@ -38,6 +53,9 @@ function play(seed, verbose) {
   while (!G.S.over && guard++ < 60 && !(stopW && G.S.week >= stopW)) {
     const S = G.S;
     if (S.interlude) S.interlude = null;
+    if (process.env.READ && (mode === "clean" || mode === "hold")) {
+      for (const o of S.offers.slice()) if (o.unknown && o.look && looksCursed(S, o)) G.refuse(o.id);
+    }
     for (const o of S.offers.slice()) {
       const price = Math.round(o.ask * 0.9 / 5) * 5;
       if (price > S.gold - 100) continue;
