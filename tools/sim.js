@@ -12,8 +12,10 @@ const N = +(process.argv[3] || 2000);
 const over = {};
 process.argv.slice(4).forEach(a => { const [k, v] = a.split("="); over[k] = v; });
 
-let src = fs.readFileSync(file, "utf8");
-src = src.split("<script>")[1].split("</script>")[0];
+const html = fs.readFileSync(file, "utf8");
+let src = html.split("<script>")[1].split("</script>")[0];
+const dm = html.match(/<script type="application\/json" id="devils-data">([^<]*)<\/script>/);
+const devilsText = dm ? dm[1] : "";
 for (const k of Object.keys(over)) {
   if (k === "DIFFS" || k === "MELT") continue;
   const re = new RegExp("(\\b" + k + "\\s*=\\s*)[-0-9.]+");
@@ -27,7 +29,7 @@ if (!src.includes("__G")) { console.error("hook not injected"); process.exit(1);
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const dummy = () => ({ style: {}, dataset: {}, textContent: "", innerHTML: "", className: "", hidden: false,
   addEventListener() {}, remove() {}, appendChild() {}, focus() {}, closest() { return null; } });
-globalThis.document = { getElementById: dummy, querySelector: () => null, createElement: dummy, addEventListener() {}, body: { appendChild() {} } };
+globalThis.document = { getElementById: id => id === "devils-data" ? Object.assign(dummy(), { textContent: devilsText }) : dummy(), querySelector: () => null, createElement: dummy, addEventListener() {}, body: { appendChild() {} } };
 globalThis.window = { scrollTo() {} };
 globalThis.__NORENDER = true;
 (0, eval)(src);
@@ -44,7 +46,8 @@ function playOne(pol, seed, diff) {
   G.S = G.fresh(diff); G.newWeek();
   const stat = { windfall: 0, maxDepth: 1, weapons: 0, deep: 0, g3: null };
   let guard = 0;
-  while (!G.S.over && guard++ < 40) {
+  // chapter 1 only: reaching chapter 2 counts as the chapter-1 win
+  while (!G.S.over && (G.S.chapter || 1) === 1 && guard++ < 40) {
     if (MELT && G.S.sight && G.S.week >= MELT) G.S.sight = false;
     const S = G.S;
     for (const o of S.offers.slice()) {
@@ -73,7 +76,7 @@ function playOne(pol, seed, diff) {
     if (G.S.week === 4 && stat.g3 === null) stat.g3 = G.S.gold;
   }
   const S = G.S;
-  return { win: !!(S.over && S.over.win), broke: !!(S.over && !S.over.win && S.gold < 0), week: Math.min(S.week, 12), depth: S.depth || 1, windfall: stat.windfall, deep: stat.deep, g3: stat.g3 };
+  return { win: !!(S.over && S.over.win) || (S.chapter || 1) >= 2, broke: !!(S.over && !S.over.win && S.gold < 0), week: Math.min(S.week, 12), depth: S.depth || 1, windfall: stat.windfall, deep: stat.deep, g3: stat.g3 };
 }
 
 function pct(a, q) { return a.length ? a[Math.min(a.length - 1, Math.floor(a.length * q))] : "-"; }

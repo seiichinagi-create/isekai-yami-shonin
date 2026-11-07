@@ -189,6 +189,29 @@
   .foreword .mincho{font-size:15px;display:block;margin-bottom:6px;color:var(--ink)}
   @media (prefers-reduced-motion:no-preference){.flash{animation:fl .5s ease-out}}
   @keyframes fl{from{background:var(--verd-soft)}to{background:transparent}}
+
+  /* ---- 第二章: 柱・帳面・統計 ---- */
+  .chip.hold{background:var(--brass-soft);color:var(--brass)}
+  .chip.clean{background:var(--verd-soft);color:var(--verd)}
+  .devil-name{font-family:"Shippori Mincho",serif;font-size:16px;font-weight:600}
+  .devil-meta{font-size:11px;color:var(--muted);letter-spacing:.06em}
+  .devil-event{font-size:13px;color:var(--ink-2);margin-top:6px;line-height:1.7}
+  .leak{font-family:"Shippori Mincho",serif;font-size:14px;line-height:1.75;margin:4px 0 0;padding-left:10px;border-left:2px solid var(--rule)}
+  .leak.masked{color:var(--muted);letter-spacing:.2em}
+  .leak .by{display:block;font-family:"IBM Plex Sans JP",sans-serif;font-size:11px;color:var(--muted);letter-spacing:.06em}
+  .lead{font-size:12px;color:var(--ink-2);margin-top:8px}
+  .lead b{font-weight:600;color:var(--brass)}
+  textarea{width:100%;min-height:58px;margin-top:8px;padding:8px 10px;font-family:inherit;font-size:13px;line-height:1.6;
+    border:1px solid var(--rule);border-radius:2px;background:var(--paper);color:var(--ink);resize:vertical}
+  textarea:focus-visible{outline:2px solid var(--verd);outline-offset:1px}
+  .chart{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px}
+  .legend i{display:inline-block;width:12px;height:3px;vertical-align:3px;margin-right:5px}
+  table.tally{width:100%;border-collapse:collapse;font-size:12px}
+  table.tally th,table.tally td{padding:6px 8px;border-bottom:1px solid var(--rule-soft);text-align:left;vertical-align:top}
+  table.tally th{font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em}
+  table.tally td.n{text-align:right;font-family:"IBM Plex Mono",monospace}
+  .tally-wrap{overflow-x:auto}
 </style>
 </head>
 <body>
@@ -200,14 +223,21 @@
     <span class="stat"><span class="k">迷宮</span><span class="v num" id="s-depth" style="font-size:12px">推定 1 階</span></span>
     <span class="stat"><span class="k">所持金</span><span class="v num" id="s-gold">1,000</span></span>
     <span class="stat"><span class="k">目利き</span><span class="v num" id="s-eye">0</span></span>
+    <span class="stat"><span class="k" id="s-folk-k">街の便り</span><span class="v num" id="s-folk" style="font-size:12px">100</span></span>
+    <span class="stat"><span class="k">嫌疑</span><span class="v num" id="s-susp" style="font-size:12px">0</span></span>
   </div>
 </header>
 
 <main>
-  <p class="foreword">
+  <p class="foreword" id="foreword-1">
     <span class="mincho">第一章　店</span>
     迷宮から上がってきた者が、戸を叩く。名も知れぬ品を差し出して、値を待っている。
     こちらにできるのは見立てることだけで、見立ては大抵外れる。<strong id="goal-line">12週のうちに 1,800 G</strong> まで積めば、この店は続く。
+  </p>
+  <p class="foreword" id="foreword-2" hidden>
+    <span class="mincho">第二章　見物人</span>
+    呪われた品を扱うと、ときどき何かが見に来る。彼らは裁かない。面白がって眺め、頼めば働き、ついでに口を滑らせる。
+    <strong id="goal-line-2">12週のうちに 4,000 G</strong>。街を潰さず、査察も招かずに。
   </p>
 
   <section>
@@ -216,9 +246,21 @@
     <div class="sheet" id="offers"></div>
   </section>
 
+  <section id="sec-visitors" hidden>
+    <h2>訪ねてきた者</h2>
+    <p class="sub" id="visitors-sub">契約すると働き、そのうち何かを漏らす。呼べば嫌疑が上がり、抱えているあいだも少しずつ上がる。</p>
+    <div class="sheet" id="visitors"></div>
+  </section>
+
+  <section id="sec-town" hidden>
+    <h2>町の動き</h2>
+    <p class="sub">今週の話。顔を出すと、それに惹かれる者がいる。</p>
+    <div class="sheet" id="town"></div>
+  </section>
+
   <section>
     <h2>在庫</h2>
-    <p class="sub">未鑑定の品は店頭に出せない。市場は引き取るが、危険の分だけ値を引く。</p>
+    <p class="sub" id="stock-sub">未鑑定の品は店頭に出せない。市場は引き取るが、危険の分だけ値を引く。呪われた品は市場が引き取らない。呪いを伏せて店頭に出すか、抱えておくか、炉に入れるか。</p>
     <div class="sheet" id="stock"></div>
   </section>
 
@@ -226,6 +268,18 @@
     <h2>帳簿</h2>
     <p class="sub">前の週に何が起きたか。</p>
     <div class="sheet" id="report"></div>
+  </section>
+
+  <section id="sec-stats" hidden>
+    <h2>統計</h2>
+    <p class="sub" id="stats-sub">帳場の記録から数えたもの。</p>
+    <div class="sheet" style="padding:12px 14px" id="stats"></div>
+  </section>
+
+  <section id="sec-notes" hidden>
+    <h2>帳面</h2>
+    <p class="sub">聞いた口ぶりを、話ごとに束ねてある。読めない札は、先に別の話が要る。</p>
+    <div class="sheet" id="notes"></div>
   </section>
 
   <section>
@@ -242,6 +296,8 @@
   </div>
 </div>
 
+<!-- 悪魔の側のデータ。正は design/devils/devils.json。node tools/embed_devils.js で流し込む(手で直さない) -->
+<script type="application/json" id="devils-data">{"devils":[{"no":14,"name":"レライエ","en":"Leraye","rank":"侯爵","legions":30,"office":"戦と競い合いを起こし、矢傷を膿ませる","vice":"C1","chapter":3,"trigger":"vice","event":"品評会で格下と見た店の品に負けた夜、負けた側の品の箱から名乗り出る","fact":"F09","leak":"強い方が勝ち続ける盤は、すぐに終わってつまらん。お前の商売もそうだろう"},{"no":20,"name":"プルソン","en":"Purson","rank":"王","legions":22,"office":"隠された物と宝を見つけ、過去・現在・未来を明かす","vice":"C2","chapter":2,"trigger":"vice","event":"他店の当たりを真似て仕込んだ瓢を開けた日、空になった器の中から声がする","fact":"F01","leak":"中身は器に付いている。開けた者にではない"},{"no":16,"name":"ゼパル","en":"Zepar","rank":"公爵","legions":26,"office":"男女を引き合わせ、不妊にする","vice":"C3","chapter":3,"trigger":"vice","event":"雇い人が次々に同じ扉から戻ってきた翌朝、紙包みを届けに来た使いが本人","fact":"F16","leak":"預けたものは返る。返さずに渡し続けることもできる。呪いだって同じさ"},{"no":5,"name":"マルバス","en":"Marbas","rank":"大統領","legions":36,"office":"病を起こし癒し、機械技芸を教え、人の姿を変える","vice":"C4","chapter":3,"trigger":"vice","event":"競合の看板を真似た新装の日、競合が手放した負債が自分の帳簿に付いた夕方に現れる","fact":"F03","leak":"瘤はただ動いただけだ。動かした先で値が付く"},{"no":70,"name":"セーレ","en":"Seere","rank":"君主","legions":26,"office":"物事を速やかに成し、物をどこへでも運ぶ。進んで仕える","vice":"C5","chapter":2,"trigger":"vice","event":"欲しかった品目を倉庫が溢れるほど納品された朝、荷の山の上に座っている","fact":"F04","leak":"わたしは届けただけ。飽きたのはお前で、わたしは見ていただけ"},{"no":2,"name":"アガレス","en":"Agares","rank":"公爵","legions":31,"office":"逃げる者を止め戻し、言葉を教え、位を倒し、地震を起こす","vice":"C6","chapter":3,"trigger":"vice","event":"取り立てに出した使いが帰る道で地面が割れ、割れ目から使いを連れ戻してくる","fact":"F02","leak":"あの場では何も起きなかった。起きるのは、いつも離れてからだ"},{"no":44,"name":"シャックス","en":"Shax","rank":"侯爵","legions":30,"office":"視覚・聴覚・理解を奪い、金を盗み、馬を連れてくる","vice":"C7","chapter":2,"trigger":"vice","event":"寝過ごした競りの分け前がすべて消えた夜、遅れた返事に返事をしてくる","fact":"F15","leak":"あの若いのは、一度目の呼びかけを聞き逃したことがない。いつ呼ばれるか知っているんだ"},{"no":1,"name":"バエル","en":"Bael","rank":"王","legions":66,"office":"人を見えなくし、獣や人の姿をとる","vice":"B01","chapter":4,"trigger":"vice","event":"鑑定士を試しに送り込んだ日、送った手代が見えなくなり、頭を下げると隣に立っている","fact":"F11","leak":"あの若い商人の目は借り物じゃない。自分の身に隠して持っている"},{"no":57,"name":"オセ","en":"Ose","rank":"大統領","legions":3,"office":"諸学を教え、真実を答え、人の姿を変える","vice":"B02","chapter":4,"trigger":"vice","event":"店を空けた留守に、自分そっくりの店主が蔵を開けていた。帰ると、そっくりの方が名刺を出す","fact":"F15","leak":"あいつは自分が本物だと言い張らない。消える日を知っている者は、名義に執着しない"},{"no":26,"name":"ブネ","en":"Bune","rank":"公爵","legions":30,"office":"死者を移し、墓に霊を集め、富と知恵と雄弁と真実の答えを与える","vice":"B03","chapter":4,"trigger":"vice","event":"期日を知って品を四方へ分けて逃がした週、分けた先すべての墓地で同じ札が見つかる","fact":"F08","leak":"深い階ほど墓が多い。墓が多いほど、わたしの集め場所も多い"},{"no":42,"name":"ウェパル","en":"Vepar","rank":"公爵","legions":29,"office":"水と船を治め、海を荒らし、膿む傷で三日のうちに死なせる","vice":"B04","chapter":4,"trigger":"vice","event":"罵った相手でなく、取引の帰りの船荷が膿んで沈んだ日、桟橋に腰掛けている","fact":"F10","leak":"白いのが湧く場所は決まってる。業が一つでも、溜まっていなければ湧かない"},{"no":38,"name":"ハルファス","en":"Halphas","rank":"伯爵","legions":26,"office":"塔を建てて武器を備え、兵を定めた場所へ送る","vice":"B05","chapter":4,"trigger":"vice","event":"答えが出るまで店を閉めると決めた日、閉めた戸の内側に塔の図面が置いてある","fact":"F07","leak":"兵を送る先の数は、地上の倉に溜まった物の数で決めている"},{"no":68,"name":"ベリアル","en":"Belial","rank":"王","legions":80,"office":"位と寵を与え、供物を受けないと真実を答えない","vice":"B06","chapter":4,"trigger":"vice","event":"上客の前で効き目が出た最中に店じゅうが臭った日、供物台の前で礼を待っている","fact":"F05","leak":"効いた。だが臭いは残る。白いのは臭いを嗅ぐ"},{"no":62,"name":"ウァラク","en":"Valac","rank":"大統領","legions":30,"office":"隠された宝について真実を答え、蛇を連れてくる","vice":"B07","chapter":2,"trigger":"vice","event":"寝かせた在庫を開けたら蛇が見え、こっそり流した翌日、流した先の酒場から上物だったと噂が来る。その噂を運んでくる","fact":"F01","leak":"蛇はお前の目に付いていたんじゃない。壺に付いていた。壺が出て行けば、蛇も出て行く"},{"no":72,"name":"アンドロマリウス","en":"Andromalius","rank":"伯爵","legions":36,"office":"盗人と盗品を連れ戻し、悪事と隠された宝を暴く","vice":"B08","chapter":2,"trigger":"vice","event":"偽りの評判で客を集めた月末、帳簿の払いの欄だけが見知らぬ筆跡で書き足されている","fact":"F05","leak":"わたしが暴いた跡は、白いのにも読める。読まれたくなければ、出を減らせ"},{"no":27,"name":"ロノウェ","en":"Ronove","rank":"侯爵","legions":19,"office":"弁論と言葉を教え、敵味方の好意を得させる","vice":"B09","chapter":2,"trigger":"vice","event":"得意先へ届けた贈り物の箱からガラクタが出た夜、口上を褒めに来る","fact":"F16","leak":"中身を抜いたのは途中の誰かさ。途中で引き継げるのは、箱の中身だけじゃない"},{"no":49,"name":"プロケル","en":"Procel","rank":"公爵","legions":48,"office":"幾何と諸学を教え、大水の音を立て、湯を温める","vice":"B10","chapter":3,"trigger":"vice","event":"荷役を酷使した運送屋から買った荷鞍を倉に入れた週、倉の釜が勝手に沸いている","fact":"F06","leak":"湯を沸かしに行く先が、このところ地上ばかりだ。お前が鞍を売った先さ"},{"no":54,"name":"ムルムル","en":"Murmur","rank":"公爵","legions":30,"office":"哲学を教え、死者の魂を呼び出して答えさせる","vice":"B11","chapter":3,"trigger":"vice","event":"前の持ち主の素性を告げられた品を、知ったうえで捌いた日、前の持ち主の声で礼を言いに来る","fact":"F12","leak":"あの若いのは素性を全部聞いている。聞いたうえで、誰にも渡していない"},{"no":41,"name":"フォカロル","en":"Focalor","rank":"公爵","legions":30,"office":"人を溺れさせ軍船を覆し、風と海を治める。命じれば何も害さない","vice":"B12","chapter":3,"trigger":"vice","event":"大売り出しを予告して大失敗した翌週、失敗を看板にした店の前に行列ができ、その先頭にいる","fact":"F09","leak":"沈めたら終わる。終わった見世物には、もう誰も来ない。お前の店も同じだろう"},{"no":40,"name":"ラウム","en":"Raum","rank":"伯爵","legions":30,"office":"王の宝を盗み、町と位を倒し、過去と未来を明かす","vice":"B13","chapter":3,"trigger":"vice","event":"競合の守り札を捨てさせた件から何季も経ち、親類の不始末で店の位が落ちた日に現れる","fact":"F02","leak":"四年など短い。わたしは位が熟すのを待つだけだ"},{"no":53,"name":"カイム","en":"Caim","rank":"大統領","legions":30,"office":"鳥・獣・水の言葉を分からせ、未来について真実を答える","vice":"B14","chapter":3,"trigger":"vice","event":"預かり品の初物をつまんだ席で、自分の鼻から一匹落ちた。一同が笑った後、その魚がしゃべる","fact":"F04","leak":"罰? わたしは魚を鼻から出しただけだ。笑ったのはお前たちさ"},{"no":66,"name":"キメリエス","en":"Cimeies","rank":"侯爵","legions":20,"office":"文法と弁論を教え、隠された物と失せ物を見つける","vice":"B15","chapter":3,"trigger":"vice","event":"古い家から仕入れた焼け跡のある帳面を読んだ晩、自分の帳簿の同じ一字が消えている","fact":"F01","leak":"抜けた字は品のほうに残っている。品を辿れば、どの代の誰の業かも分かる"},{"no":67,"name":"アムドゥスキアス","en":"Amduscias","rank":"公爵","legions":29,"office":"見えないまま楽器を鳴らし、木を曲げ、優れた使い魔を与える","vice":"B16","chapter":3,"trigger":"vice","event":"店の清めを省いて開けた晩、見慣れない小商人ばかりが来て、いつもより礼が厚い。最後の一人","fact":"F04","leak":"わたしは客席を替えただけだ。誰が座るかを見るのが、こっちの楽しみでね"},{"no":46,"name":"ビフロンス","en":"Bifrons","rank":"伯爵","legions":6,"office":"星占いと幾何と薬草・宝石の効能を教え、死体を移し、墓に灯をともす","vice":"B17","chapter":3,"trigger":"vice","event":"毎晩光って見えた品を、猟師上がりの客が一矢で落とした翌朝、死骸の横で灯を消している","fact":"F11","leak":"あの若いのには灯が効かない。最初から死骸のほうが見えている。見える代わりに背負っている"},{"no":25,"name":"グラシャ=ラボラス","en":"Glasya Labolas","rank":"大統領","legions":36,"office":"あらゆる技芸を一度に教え、流血を起こし、人を見えなくする","vice":"B18","chapter":3,"trigger":"vice","event":"生皮の大口仕入れを捌き切った月、得意先の村で皮膚病が流行ったと聞いた日に、皮の目録を持ってくる","fact":"F06","leak":"皮は売れた先で剥がれる。このところ剥がす先は、地上の人ばかりだ"},{"no":6,"name":"ウァレファル","en":"Valefar","rank":"公爵","legions":10,"office":"仕える者を盗みに誘う、良い使い魔","vice":"B19","chapter":2,"trigger":"vice","event":"先代の手代が持ち出した品の噂を辿ると、店の荷運び牛が泥棒を叱っていた。その牛が契約書を出す","fact":"F02","leak":"取り立ては今日とは限らん。次の代の、同じ家で働いて返すこともある"},{"no":28,"name":"ベリト","en":"Berith","rank":"公爵","legions":26,"office":"真実を答え、金属を黄金に変え、位を与える。ただし大嘘つき","vice":"B20","chapter":2,"trigger":"vice","event":"相場を偽って取った肩書きの祝いの席で、床が一段沈んだ。沈んだ床の下から祝儀を差し出す","fact":"F03","leak":"嘘は買い取らせられる。わたしの嘘も、たいてい誰かが買っていった"},{"no":63,"name":"アンドラス","en":"Andras","rank":"侯爵","legions":30,"office":"不和の種を蒔き、用心しない召喚者と仲間を殺す","vice":"B21","chapter":2,"trigger":"vice","event":"二つの得意先に噂を流して取引を割った月末、相打ちで潰れた両店の在庫の山の上に立っている","fact":"F03","leak":"業は聞いた側へ流れた。お前は一文も払っていない。そういう規則だ"},{"no":30,"name":"フォルネウス","en":"Forneus","rank":"侯爵","legions":29,"office":"弁論を教え、良い名と言葉の理解を与え、敵にさえ愛させる","vice":"B22","chapter":3,"trigger":"vice","event":"店先で客を真似て嘲った日から値切り合いに負け続け、相手の店が太ったころ、相手の店の看板の陰にいる","fact":"F11","leak":"あの若いのは誰も嘲らない。嘲れば見る目が曇ると知っている。目の出どころを知っているからさ"},{"no":65,"name":"アンドレアルフス","en":"Andrealphus","rank":"侯爵","legions":30,"office":"幾何と測量と天文を教え、人を鳥に変える","vice":"B23","chapter":3,"trigger":"vice","event":"運び屋に預けた品が、無駄口の多い客のせいで思わぬ屋敷の中庭に落ちた日、落下点の測量図を届けに来る","fact":"F17","leak":"落ちる先は、重さの合計で決まる。地上に溜まった重さの合計で"},{"no":43,"name":"サブナック","en":"Sabnach","rank":"侯爵","legions":50,"office":"塔と城と町を建てて武装させ、人を傷で苦しめる","vice":"B24","chapter":4,"trigger":"vice","event":"最上の得意先に手を上げた件のあと、店の跡地に底の見えない穴が開いた日、穴の縁で測っている","fact":"F14","leak":"この穴は前にも開いた。前の周の終わりにも、同じ場所に"},{"no":71,"name":"ダンタリオン","en":"Dantalion","rank":"公爵","legions":36,"office":"あらゆる技芸を教え、人の考えと秘密の相談を知り、遠くの姿を見せる","vice":"B25","chapter":4,"trigger":"vice","event":"老舗の看板を真似て暖簾分けを割った月、鏡の中の自分が前の時代の服を着ている","fact":"F13","leak":"その顔は前にも見た。何度も見た。お前が初めてだと思っているだけだ"},{"no":4,"name":"ガミジン","en":"Gamigin","rank":"侯爵","legions":30,"office":"諸学を教え、罪のうちに死んだ者の魂について告げる","vice":"B26","chapter":4,"trigger":"vice","event":"取り消そうとした大口契約の仲介人が寝込んだ週、仲介人の枕元で名乗る","fact":"F12","leak":"あの若いのは一度も取り消しを頼まない。抱えたまま走っている。珍しいだろう"},{"no":61,"name":"ザガン","en":"Zagan","rank":"王・大統領","legions":33,"office":"人を機知に富ませ、酒を水に、血を酒に、金属を貨幣に変える","vice":"B27","chapter":4,"trigger":"vice","event":"信用を証文にして賭場で渡した翌月、受け取った側が出世した祝いの席で、証文の写しを配っている","fact":"F03","leak":"形がなくても、証文にすれば移る。移せば値が付く"},{"no":48,"name":"ハーゲンティ","en":"Haagenti","rank":"大統領","legions":33,"office":"人を賢くし、金属を黄金に、酒を水に、水を酒に変える","vice":"B28","chapter":2,"trigger":"vice","event":"小升で貸し大升で取った取り立ての帰り、樽の酒が水に変わっていた。樽の底から升を二つ出す","fact":"F02","leak":"取り立ては死んでからでもいい。七日寝かせれば、たいてい割に合う"},{"no":12,"name":"シトリ","en":"Sitri","rank":"君主","legions":60,"office":"男女に互いの欲を燃え立たせ、望めば裸の姿を見せる","vice":"B29","chapter":4,"trigger":"vice","event":"一つの大口取引に店の全部を張った週、張った相手の屋敷に毎晩通う影がある。その影","fact":"F16","leak":"望みは死んでも叶えられる。死なずに叶えたいなら、呪いを誰かと分けることだ"},{"no":18,"name":"バティン","en":"Bathin","rank":"公爵","legions":30,"office":"薬草と宝石の効能を知り、人を国から国へ速やかに運ぶ","vice":"B30","chapter":4,"trigger":"vice","event":"運び屋が見とれて荷を落とした川原で、残った力で材木だけが飛んだ日、材木に乗っている","fact":"F15","leak":"あの若いのは落ちる日を知っている。知っていて、見とれずに飛んでいる"},{"no":3,"name":"ウァサゴ","en":"Vassago","rank":"君主","legions":26,"office":"過去と未来を告げ、隠された物と失せ物を見つける","vice":null,"chapter":2,"trigger":"info","event":"失せ物の問い合わせを3件まとめて請けた週、答えをまとめて届けに来る","fact":"F09","leak":"未来を聞かれるのは嫌いじゃない。未来が無い店の主は、未来を聞かない"},{"no":7,"name":"アモン","en":"Amon","rank":"侯爵","legions":40,"office":"過去と未来を告げ、愛を得させ、敵味方を和解させる","vice":null,"chapter":4,"trigger":"info","event":"魔王領の窓口で双方の言い分をまとめた日、どちらの席にも座っている","fact":"F18","leak":"賭け? してるさ。この周がどっちに落ちるか。わたしは今のところ『もつ』に張っている"},{"no":8,"name":"バルバトス","en":"Barbatos","rank":"公爵","legions":30,"office":"鳥と獣の声を分からせ、隠された宝を開き、友と権力者を和解させる","vice":null,"chapter":3,"trigger":"delve","event":"冒険者が持ち帰った鳴く石を買い取った晩、石の声で名乗る","fact":"F13","leak":"鳥たちはこの春を何度も見ている。数え歌の番号が合わない"},{"no":9,"name":"パイモン","en":"Paimon","rank":"王","legions":200,"office":"あらゆる技芸と秘密を教え、位を与え、使い魔を与える","vice":null,"chapter":3,"trigger":"permit","event":"輸出枠の審査を三度通した店にだけ、二百の軍団の行列で通る","fact":"F09","leak":"お前の帳簿は戦が続く前提で書いてある。気づいているか?"},{"no":10,"name":"ブエル","en":"Buer","rank":"大統領","legions":50,"office":"倫理と自然と論理の哲学、薬草の効能を教え、病を癒し、使い魔を与える","vice":null,"chapter":2,"trigger":"appraise","event":"薬草の鑑定を十件こなした月、薬草の束の中から車輪の脚で転がり出る","fact":"F06","leak":"癒しに行く先の病が増えた。地上で、急に"},{"no":11,"name":"グソイン","en":"Gusoin","rank":"公爵","legions":40,"office":"過去・現在・未来を明かし、問いに答え、友を和解させ、誉れを与える","vice":null,"chapter":3,"trigger":"info","event":"D-BOY について三度噂を集めた週、噂の続きを持ってくる","fact":"F12","leak":"あの若いのに渡された業は、どこへも出ていない。帳簿の出の欄が白い"},{"no":13,"name":"ベレト","en":"Beleth","rank":"王","legions":85,"office":"男女の間に愛を起こす。三角と指輪で迎えねばならない","vice":null,"chapter":3,"trigger":"market","event":"婚礼の品を卸した村が祭りを取りやめた日、楽隊を連れて来て黙っている","fact":"F06","leak":"近ごろ地上では祝い事が減った。なぜだと思う?"},{"no":15,"name":"エリゴス","en":"Eligor","rank":"公爵","legions":60,"office":"隠された物を見つけ、未来の出来事と戦を予言し、領主の寵を得させる","vice":null,"chapter":2,"trigger":"frontline","event":"軍需の納品で前線の砦に行った日、砦の旗の上にいる","fact":"F07","leak":"前線の痩せ方を見れば、地上の倉の中身が分かる"},{"no":17,"name":"ボティス","en":"Botis","rank":"大統領・伯爵","legions":60,"office":"過去と未来を告げ、敵味方を和解させる","vice":null,"chapter":3,"trigger":"info","event":"競合と手打ちをまとめた夜、手打ちの杯に映る","fact":"F13","leak":"前にもこの手打ちを見た。前の周のお前は、ここで裏切った"},{"no":19,"name":"サレオス","en":"Saleos","rank":"公爵","legions":30,"office":"男女の間に愛を起こす","vice":null,"chapter":2,"trigger":"market","event":"縁談の品を三組ぶん納めた月、鰐に乗って祝いに来る","fact":"F18","leak":"わたしらが本当に見物しているのは、恋の行方じゃない。世界の行方さ"},{"no":21,"name":"モラクス","en":"Morax","rank":"伯爵・大統領","legions":36,"office":"天文と諸学に長けさせ、使い魔を与え、薬草と石の効能を教える","vice":null,"chapter":3,"trigger":"appraise","event":"星図付きの古物を鑑定した晩、星図の欠けた所を埋めに来る","fact":"F14","leak":"この星図は前の周の終わりの空だ。片側の星が全部消えている"},{"no":22,"name":"イポス","en":"Ipos","rank":"伯爵・君主","legions":36,"office":"過去と未来を知り、人を機知に富ませ大胆にする","vice":null,"chapter":3,"trigger":"info","event":"相場の先読みを三度当てた週、当たりの理由を自慢しに来る","fact":"F13","leak":"当たるに決まってる。何度目だと思ってる"},{"no":23,"name":"アイム","en":"Aim","rank":"公爵","legions":26,"office":"人を機知に富ませ、私事に真実を答え、町と城に火をつける","vice":null,"chapter":3,"trigger":"frontline","event":"前線の倉が焼けた報せの日、焼け跡の松明を持っている","fact":"F10","leak":"白いのは火を見て湧くんじゃない。燃える物が溜まった所に湧く"},{"no":24,"name":"ナベリウス","en":"Naberius","rank":"侯爵","legions":19,"office":"技芸と弁論に長けさせ、失った位と誉れを取り戻させる","vice":null,"chapter":2,"trigger":"permit","event":"取り消された許可を取り戻した日、新しい許可証の印の中にいる","fact":"F19","leak":"業を外へ出せない国なら、自分の中で回すしかない。そういう国の作り方もある"},{"no":29,"name":"アスタロト","en":"Astaroth","rank":"公爵","legions":40,"office":"過去・現在・未来に真実を答え、秘密を明かし、諸学に通じさせる","vice":null,"chapter":2,"trigger":"delve","event":"深層帰りの冒険者に最初の地図を売った週、地図の余白に階の印を書き足しに来る","fact":"F08","leak":"深い階ほど、取り立てに行く用事が増える"},{"no":31,"name":"フォラス","en":"Foras","rank":"大統領","legions":29,"office":"薬草と石の効能、論理と倫理を教え、見えなくし、長命を与え、宝を見つける","vice":null,"chapter":4,"trigger":"appraise","event":"長命の霊薬を名乗る品を本物と見抜いた日、霊薬の瓶の中にいる","fact":"F19","leak":"長く生きたいなら、自分の業を自分で回せる世界に住むことだ"},{"no":32,"name":"アスモデイ","en":"Asmoday","rank":"王","legions":72,"office":"算術・幾何・天文・手工芸を教え、真実を答え、見えなくし、宝を明かす","vice":null,"chapter":4,"trigger":"craft","event":"帳簿の総決算を一晩で合わせた朝、そろばんの珠に三つの頭で映る","fact":"F17","leak":"全部足すと、ちょうどあの線の手前だ。世界はいつも合計で決まる"},{"no":33,"name":"ゲイプ","en":"Gaap","rank":"大統領・君主","legions":66,"office":"哲学と諸学を教え、愛憎を起こし、真実を答え、使い魔を国から国へ運ぶ","vice":null,"chapter":2,"trigger":"export","event":"輸出許可の初荷を国境へ出した日、荷馬車の御者台にいる","fact":"F19","leak":"国から国へは運べる。だが世界の外へは運べない。外が無い世界なら、なおさら"},{"no":34,"name":"フルフル","en":"Furtur","rank":"伯爵","legions":26,"office":"雷と稲妻と嵐を起こし、夫婦に愛を整え、三角の中でなら真実を答える","vice":null,"chapter":3,"trigger":"frontline","event":"前線への補給隊が嵐で止まった日、嵐の目にいる","fact":"F07","leak":"嵐を起こす先は、倉の重い方の空だ"},{"no":35,"name":"マルコシアス","en":"Marchosias","rank":"侯爵","legions":30,"office":"強い戦士で、すべての問いに真実を答え、召喚者に忠実に仕える","vice":null,"chapter":2,"trigger":"frontline","event":"前線の部隊に武具を卸した月、その部隊の一番前で戦っている","fact":"F07","leak":"前線が痩せるのは兵が弱いからじゃない。後ろの倉が重いからだ"},{"no":36,"name":"ストラス","en":"Stolas","rank":"君主","legions":26,"office":"天文と薬草・宝石の効能を教える","vice":null,"chapter":2,"trigger":"appraise","event":"宝石の鑑定を十件こなした月、宝石箱の上に烏の姿でとまっている","fact":"F20","leak":"白いのにも見間違いはある。見間違える数には閾があるがね"},{"no":37,"name":"フェニックス","en":"Phenex","rank":"侯爵","legions":20,"office":"召喚者の前で歌い、驚くべき学問を語り、良い詩人で、頼みを聞く","vice":null,"chapter":2,"trigger":"play","event":"店で歌比べを催した夜、最後の一曲だけ歌って帰る","fact":"F04","leak":"わたしらは裁かないよ。歌って見ているだけ"},{"no":39,"name":"マルファス","en":"Malphas","rank":"大統領","legions":40,"office":"家と塔を建て、職人を集め、敵を挫き、良い使い魔を与える","vice":null,"chapter":3,"trigger":"craft","event":"店の増築の棟上げの日、梁の上で鳴く","fact":"F14","leak":"前の周でも、ここに同じ店が建った。最後は塔ごと傾いた"},{"no":45,"name":"ウィネ","en":"Vine","rank":"王・伯爵","legions":35,"office":"隠された事柄と魔女と過去・現在・未来を暴き、嵐を起こし壁を崩す","vice":null,"chapter":2,"trigger":"intrigue","event":"競合の仕掛けた標識を自分の店先で見つけた日、標識を剥がして持ってくる","fact":"F05","leak":"これを付けたのは競合だ。白いのはこれを読んで来る"},{"no":47,"name":"ウアル","en":"Vual","rank":"公爵","legions":37,"office":"女の愛を得させ、過去・現在・未来を告げ、敵味方を和解させる","vice":null,"chapter":4,"trigger":"market","event":"魔王領の客と初めて一卓を囲んだ日、駱駝の姿で戸口にいる","fact":"F18","leak":"どちらが勝っても構わない。どの周がどう落ちるかが見たい"},{"no":50,"name":"フルカス","en":"Furcas","rank":"騎士","legions":20,"office":"哲学・天文・弁論・論理・手相・火占いを教える(72柱中ただ一人の騎士)","vice":null,"chapter":2,"trigger":"play","event":"手相見の屋台を店先に出させた週、屋台の主の手を見ている老騎士","fact":"F04","leak":"手相は見るが、善し悪しは言わん。言っても遊びが減るだけだ"},{"no":51,"name":"バラム","en":"Balam","rank":"王","legions":40,"office":"過去・現在・未来について真実を答え、人を見えなくし機知に富ませる","vice":null,"chapter":3,"trigger":"info","event":"前線と迷宮の両方の噂を同じ週に買った晩、三つの頭で同時に答える","fact":"F09","leak":"魔王が倒れた周、商人はみな破産した。誰も死んでいないのに"},{"no":52,"name":"アロケス","en":"Alloces","rank":"公爵","legions":36,"office":"天文と諸学を教え、良い使い魔を連れてくる","vice":null,"chapter":4,"trigger":"craft","event":"天文の暦を誂えた日、暦の最後の頁を書き足しに来る","fact":"F17","leak":"暦の最後の頁は、いつも合計で書き換わる"},{"no":55,"name":"オロバス","en":"Orobas","rank":"君主","legions":20,"office":"過去・現在・未来を明かし、位と寵を与え、神性について真実を語る(召喚者に忠実)","vice":null,"chapter":3,"trigger":"info","event":"どの柱にも同じ問いをして答えが割れた週、割れた答えを正しに来る","fact":"F15","leak":"本当のことだけ言う。あの若いのは、溶ける日を知っている"},{"no":56,"name":"ゲモリー","en":"Gemory","rank":"公爵","legions":26,"office":"過去・現在・未来と隠された宝を明かし、女の愛を得させる","vice":null,"chapter":3,"trigger":"delve","event":"深層の宝の在処を冒険者に仲介した日、宝箱の蓋に座っている","fact":"F08","leak":"宝の数と墓の数は、深さに比例して増える"},{"no":58,"name":"アミー","en":"Amy","rank":"大統領","legions":36,"office":"占星と諸学に通じさせ、使い魔を与え、守られた宝を明かす","vice":null,"chapter":3,"trigger":"delve","event":"番人付きの宝の噂を冒険者に売った週、番人の代わりに立っている","fact":"F08","leak":"守られた宝ほど深い。深いほど、取り立ての当てがある"},{"no":59,"name":"オリアス","en":"Orias","rank":"侯爵","legions":30,"office":"星と惑星の効能を教え、人の姿を変え、位と寵を与える","vice":null,"chapter":2,"trigger":"permit","event":"許可の審査役に気に入られた日、審査役の後ろに獅子の顔で立っている","fact":"F10","leak":"審査が厳しくなるのは、お前の罪のせいじゃない。どこかに溜まりができたせいだ"},{"no":60,"name":"ウァプラ","en":"Vapula","rank":"公爵","legions":36,"office":"手工芸と哲学と諸学を教える","vice":null,"chapter":3,"trigger":"craft","event":"加工場を一つ増やした週、天秤の皿に乗っている","fact":"F17","leak":"天秤は片側の総量だけで傾く。どの一粒が重いかは関係ない"},{"no":64,"name":"フラウロス","en":"Flauros","rank":"公爵","legions":36,"office":"三角の中でなら過去・現在・未来に真実を答え、召喚者の敵を焼く","vice":null,"chapter":3,"trigger":"intrigue","event":"競合の倉に火が出た晩、焼け跡で自分の店の名を書いた札を燃やしている","fact":"F05","leak":"札は燃やしてやった。だが燃やした煙も、白いのは読む"},{"no":69,"name":"デカラビア","en":"Decarabia","rank":"侯爵","legions":30,"office":"薬草と石の効能を明かし、鳥を飛ばし歌わせる","vice":null,"chapter":4,"trigger":"appraise","event":"星形の石を鑑定した日、石の上で小鳥を歌わせている","fact":"F20","leak":"白いのが人を襲いはじめる線がある。そこまで溜めた周は、たいてい長くない"}],"facts":[{"id":"F01","layer":"L1","need":2,"pre":[]},{"id":"F02","layer":"L1","need":2,"pre":[]},{"id":"F03","layer":"L1","need":2,"pre":[]},{"id":"F04","layer":"L1","need":2,"pre":[]},{"id":"F05","layer":"L1","need":2,"pre":[]},{"id":"F06","layer":"L2","need":2,"pre":["F03"]},{"id":"F07","layer":"L2","need":2,"pre":["F06"]},{"id":"F08","layer":"L2","need":2,"pre":["F02"]},{"id":"F09","layer":"L2","need":3,"pre":["F07"]},{"id":"F10","layer":"L2","need":2,"pre":["F05","F06"]},{"id":"F11","layer":"L3","need":2,"pre":["F01","F02"]},{"id":"F12","layer":"L3","need":2,"pre":["F11"]},{"id":"F13","layer":"L3","need":2,"pre":["F04"]},{"id":"F14","layer":"L3","need":2,"pre":["F13"]},{"id":"F15","layer":"L3","need":3,"pre":["F11","F13"]},{"id":"F16","layer":"L3","need":2,"pre":["F03","F11"]},{"id":"F17","layer":"L4","need":3,"pre":["F09","F14"]},{"id":"F18","layer":"L4","need":2,"pre":["F04","F17"]},{"id":"F19","layer":"L4","need":2,"pre":["F17"]},{"id":"F20","layer":"L4","need":2,"pre":["F10"]}],"vice_timing":{"C1":"now","C2":"now","C3":"now","C4":"now","C5":"now","C6":"later","C7":"now","B01":"now","B02":"later","B03":"later","B04":"now","B05":"never","B06":"now","B07":"later","B08":"later","B09":"now","B10":"later","B11":"now","B12":"now","B13":"later","B14":"now","B15":"nextgen","B16":"now","B17":"later","B18":"later","B19":"nextgen","B20":"now","B21":"now","B22":"now","B23":"now","B24":"later","B25":"now","B26":"later","B27":"later","B28":"nextgen","B29":"later","B30":"now"},"tier_rules":{"T1":{"layer":"L1","facts":3},"T2":{"layer":"L2","facts":2},"T3":{"layer":"L3","facts":2},"T4":{"layer":"L4","facts":2}}}</script>
 <script>
 (function(){
   "use strict";
@@ -277,12 +333,51 @@
     {n:"黙示の兜",c:"兜",v:4100,t:1,f:4},
     {n:"影縫いの刃",c:"短剣",v:5200,t:1,f:5},
     {n:"終末の長剣",c:"長剣",v:6500,t:1,f:5},
-    // 呪物
-    {n:"宿酔の兜",c:"兜",v:0,look:700,x:1,t:1,f:1},
-    {n:"泣き笑いの剣",c:"長剣",v:0,look:900,x:1,t:1,f:2},
-    {n:"呪詛の法衣",c:"外套",v:0,look:1000,x:1,t:1,f:2},
-    {n:"錆喰いの鎖",c:"鎧",v:0,look:1200,x:1,t:1,f:3},
-    {n:"死人指の環",c:"指環",v:0,look:1800,x:1,t:1,f:4}
+    // 呪物。vice = 付いている業(裏の設定・画面には出さない)。w = 同じ階の中での出やすさ。
+    // 種類を5から10に増やしたので、階ごとの呪物の割合が前と同じになるよう w で薄めてある。
+    {n:"宿酔の兜",c:"兜",v:0,look:700,x:1,t:1,f:1,vice:"B28",w:0.5},
+    {n:"寝過ごしの靴",c:"靴",v:0,look:650,x:1,t:1,f:1,vice:"C7",w:0.5},
+    {n:"泣き笑いの剣",c:"長剣",v:0,look:900,x:1,t:1,f:2,vice:"B21",w:0.667},
+    {n:"呪詛の法衣",c:"外套",v:0,look:1000,x:1,t:1,f:2,vice:"B08",w:0.667},
+    {n:"口上の盾",c:"盾",v:0,look:950,x:1,t:1,f:2,vice:"B09",w:0.667},
+    {n:"錆喰いの鎖",c:"鎧",v:0,look:1200,x:1,t:1,f:3,vice:"B19",w:0.333},
+    {n:"底抜けの瓢",c:"護符",v:0,look:1400,x:1,t:1,f:3,vice:"C2",w:0.333},
+    {n:"満腹の籠手",c:"小手",v:0,look:1300,x:1,t:1,f:3,vice:"C5",w:0.333},
+    {n:"死人指の環",c:"指環",v:0,look:1800,x:1,t:1,f:4,vice:"B20",w:0.5},
+    {n:"蛇巻きの杖",c:"杖",v:0,look:1700,x:1,t:1,f:4,vice:"B07",w:0.5}
+  ];
+
+  /* ========== 業と悪魔の側(数はすべてここで調整) ========== */
+  // 呪物は商品。呪いを伏せて売れば業は買い手(街)へ移り、抱えれば遅れて取り立てが来る。
+  var FOLK_START = 100, FOLK_REGEN = 1.5;      // 街の様子(人々)。0 で前線が崩れる
+  var PUSH_FOLK = 10, PUSH_SUSP = 1;           // 呪いを伏せて一つ売るごとに(抽象模型は 5。試作は第二章までなので重くした)
+  var SUSP_DECAY = 1.5, SUSP_LIMIT = 100;      // 嫌疑の抜け(毎週)と査察の線
+  var HOLD_RATE_NOW = 0.875, HOLD_RATE_LATER = 0.69;   // 取り立て額 = 見かけの値 x これ
+  var HOLD_NOW_MIN = 0, HOLD_NOW_MAX = 1, HOLD_LATER_MIN = 2, HOLD_LATER_MAX = 8;   // 取り立てまでの週
+  var GAUGE_LAG = 6, GAUGE_NOISE = 20;         // 帳場の統計で見える街の様子の遅れとぶれ(T2 で消える)
+  var CH2_WEEKS = 12, CH2_GOAL = 4000, CAP_CH2 = 2;
+  var SUMMON_SUSP_PER10 = 1.0, UPKEEP_SUSP_PER100 = 0.6, FRAGMENT_WEEKS = 0;   // 契約した週の締めに口を滑らせる(抽象模型は 1。試作は章が短い)
+  var VICE_EVENT_SELL = 0.8, VICE_EVENT_HOLD = 0.6, TRADE_EVENT = 0.7, TOWN_FEE = 20;
+  var T1_HOLD_MULT = 0.5, T2_FOLK_MULT = 0.45, T3_DECAY_MULT = 2, T4_INCOME = 40;
+  var CH2_CURSE_MULT = 1.7;   // 第二章では呪物が出やすくなる(迷宮が深くなり、業も濃くなる)
+  var LEAD_BIAS = 0.8;        // 帳面で名指しされた者は、その活動をしたときに来やすい
+
+  var DD = (function(){
+    try{ var el = document.getElementById("devils-data"); var t = el && el.textContent; if(t) return JSON.parse(t); }catch(e){}
+    return {devils:[], facts:[], vice_timing:{}, tier_rules:{}};
+  })();
+  function devil(no){ for(var i=0;i<DD.devils.length;i++) if(DD.devils[i].no === no) return DD.devils[i]; return null; }
+  function viceDevil(v){ for(var i=0;i<DD.devils.length;i++) if(DD.devils[i].vice === v) return DD.devils[i]; return null; }
+  function fact(id){ for(var i=0;i<DD.facts.length;i++) if(DD.facts[i].id === id) return DD.facts[i]; return null; }
+  // 町の動き(試作に店の活動がまだ無いもの)。顔を出すと、その活動に惹かれる柱が来うる
+  var TOWN = [
+    {id:"info",      n:"占い師の辻に人だかりができている"},
+    {id:"frontline", n:"前線への徴発の触れが回った"},
+    {id:"permit",    n:"組合の役員選びが近い"},
+    {id:"export",    n:"隣国行きの隊商が荷を集めている"},
+    {id:"intrigue",  n:"競合の店が値下げの札を出した"},
+    {id:"play",      n:"広場で歌比べがある"},
+    {id:"craft",     n:"大工が店の増築を持ちかけてきた"}
   ];
 
   // 未鑑定品の「相場」。あちらの言い値はここから引く。
@@ -324,8 +419,144 @@
       diff:df.id, hit0:df.hit, sight:!!df.sight, noTrue:!!df.noTrue,
       week:1, gold:START_GOLD, goal:GOAL, depth:1, estOff:0, exp:0,
       people:PEOPLE.map(function(p){return {id:p.id, rel:0};}),
-      offers:[], stock:[], report:null, over:null, seen:{}
+      offers:[], stock:[], report:null, over:null, seen:{},
+      chapter:1, ch2Start:null, interlude:null,
+      folk:FOLK_START, susp:0, hist:[], curseLog:{}, pushesThisWeek:0,
+      contracts:[], visitors:[], heard:{}, known:{}, notes:{}, acts:{}, rumor:null, met:[]
     };
+  }
+  // 古いセーブに業と悪魔の側の欄を足す(値は黙って変えない。欄が無いものだけ)
+  function upgrade(s){
+    var f = fresh(s.diff || "normal");
+    ["chapter","ch2Start","interlude","folk","susp","hist","curseLog","pushesThisWeek","contracts","visitors","heard","known","notes","acts","rumor","met"]
+      .forEach(function(k){ if(s[k] === undefined) s[k] = f[k]; });
+    return s;
+  }
+
+  /* ========== 業と理解の段 ========== */
+  function isCursed(st){ return !!(st.item.x && !st.cleansed); }
+  function valOf(st){ return Math.max(0, (st.item.x ? st.item.look : st.item.v) - (st.cut || 0)); }
+  function timingOf(it){ return (it.vice && DD.vice_timing[it.vice]) || "later"; }
+  function knownCount(layer){ var n = 0; for(var k in S.known){ var f = fact(k); if(f && f.layer === layer) n++; } return n; }
+  function tier(t){ var r = DD.tier_rules[t]; return !!(r && knownCount(r.layer) >= r.facts); }
+  function tierLv(){ var L = 0; ["T1","T2","T3","T4"].forEach(function(t,i){ if(tier(t)) L = i + 1; }); return L; }
+  function cap(){ return S.chapter >= 2 ? CAP_CH2 : 0; }
+  // 帳場で見える街の様子: GAUGE_LAG 週前の値にぶれが乗ったもの。T2 からは今の値
+  function folkSeen(){
+    if(tier("T2")) return S.folk;
+    var h = S.hist;
+    if(!h.length) return FOLK_START;
+    return h[h.length - 1].obs;
+  }
+
+  function logCurse(it){
+    var k = it.n;
+    if(!S.curseLog[k]) S.curseLog[k] = {pushed:0, held:0, delays:[], devils:[], burned:0};
+    return S.curseLog[k];
+  }
+
+  // 呪いを伏せた品が売れた = 業が買い手(街)へ移った
+  function pushOut(st, lines){
+    var m = tier("T2") ? T2_FOLK_MULT : 1;
+    S.folk -= PUSH_FOLK * m;
+    S.susp += PUSH_SUSP;
+    S.pushesThisWeek += 1;
+    logCurse(st.item).pushed += 1;
+    if(S.chapter >= 2 && Math.random() < VICE_EVENT_SELL) viceVisit(st.item, "sell", S.week + 1);
+  }
+
+  function holdItem(stockId){
+    var st = S.stock.find(function(x){ return x.id === stockId; });
+    if(!st || !st.revealed || !isCursed(st) || st.hold) return;
+    var tm = timingOf(st.item), due = null, rate = 0;
+    if(tm === "now"){ due = S.week + HOLD_NOW_MIN + Math.floor(Math.random() * (HOLD_NOW_MAX - HOLD_NOW_MIN + 1)); rate = HOLD_RATE_NOW; }
+    else if(tm === "later"){ due = S.week + HOLD_LATER_MIN + Math.floor(Math.random() * (HOLD_LATER_MAX - HOLD_LATER_MIN + 1)); rate = HOLD_RATE_LATER; }
+    st.hold = {start:S.week, due:due, cost:Math.round(st.item.look * rate / 5) * 5};
+    st.shelf = null;
+    logCurse(st.item).held += 1;
+    note("「" + st.item.n + "」を抱えておくことにした。");
+    if(S.chapter >= 2 && Math.random() < VICE_EVENT_HOLD) viceVisit(st.item, "hold", S.week);
+    render(); save();
+  }
+
+  /* ========== 柱 ========== */
+  function busy(no){
+    return S.heard[no] !== undefined || S.contracts.some(function(c){ return c.no === no; }) ||
+      S.visitors.some(function(v){ return v.no === no; });
+  }
+  function addVisitor(d, until, why){
+    if(!d || busy(d.no) || d.chapter > S.chapter) return;
+    S.visitors.push({no:d.no, until:until, why:why, week:S.week});
+    if(S.met.indexOf(d.no) < 0) S.met.push(d.no);
+  }
+  function viceVisit(it, how, until){
+    var d = it.vice ? viceDevil(it.vice) : null;
+    if(!d || busy(d.no) || d.chapter > S.chapter) return;
+    addVisitor(d, until, it.n);
+    logCurse(it).devils.push(d.name);
+  }
+  // 一度訪ねてきた者は、召喚の権利が残る(自分から呼べる)。まだ話を聞いていない者だけ
+  function callable(){
+    return S.met.filter(function(no){
+      return S.heard[no] === undefined && !S.contracts.some(function(c){ return c.no === no; }) &&
+        !S.visitors.some(function(v){ return v.no === no; });
+    });
+  }
+  function contract(no){
+    var d = devil(no);
+    var vi = S.visitors.findIndex(function(v){ return v.no === no; });
+    if(!d || (vi < 0 && callable().indexOf(no) < 0)) return;
+    if(S.contracts.length >= cap()){ note("契約の枠がいっぱい。誰かとの契約を切ってから。"); render(); return; }
+    if(vi >= 0) S.visitors.splice(vi, 1);
+    S.contracts.push({no:no, since:S.week});
+    S.susp += d.legions / 10 * SUMMON_SUSP_PER10;
+    note(d.name + "と契約した。嫌疑 +" + (d.legions / 10 * SUMMON_SUSP_PER10).toFixed(1) + "。");
+    render(); save();
+  }
+  function dismiss(no){
+    var vi = S.visitors.findIndex(function(v){ return v.no === no; });
+    if(vi >= 0) S.visitors.splice(vi, 1);
+    render(); save();
+  }
+  function cut(no){
+    var i = S.contracts.findIndex(function(c){ return c.no === no; });
+    if(i < 0) return;
+    S.contracts.splice(i, 1);
+    note(devil(no).name + "との契約を切った。" + (S.heard[no] !== undefined ? "聞いた話は帳面に残る。" : ""));
+    render(); save();
+  }
+  function goTown(){
+    if(!S.rumor || S.acts[S.rumor]) return;
+    if(S.gold < TOWN_FEE){ note("顔を出す金も無い。"); render(); return; }
+    S.gold -= TOWN_FEE;
+    S.acts[S.rumor] = 1;
+    note("顔を出した(" + TOWN_FEE + " G)。");
+    render(); save();
+  }
+  // 帳面で名指しされている者(まだ聞いていない話の続き・その先の話を知る者)
+  function leads(){
+    var L = {};
+    DD.facts.forEach(function(f){
+      if(S.known[f.id] !== undefined) return;
+      var started = DD.devils.some(function(d){ return d.fact === f.id && S.heard[d.no] !== undefined; });
+      if(!started) return;
+      [f.id].concat(f.pre).forEach(function(fid){
+        if(S.known[fid] !== undefined) return;
+        DD.devils.forEach(function(d){ if(d.fact === fid && S.heard[d.no] === undefined) L[d.no] = 1; });
+      });
+    });
+    return L;
+  }
+  function resolveFacts(){
+    var changed = true;
+    while(changed){
+      changed = false;
+      DD.facts.forEach(function(f){
+        if(S.known[f.id] !== undefined) return;
+        var got = DD.devils.filter(function(d){ return d.fact === f.id && S.heard[d.no] !== undefined; }).length;
+        if(got >= f.need && f.pre.every(function(p){ return S.known[p] !== undefined; })){ S.known[f.id] = S.week; changed = true; }
+      });
+    }
   }
 
   /* ========== 目利き ========== */
@@ -352,7 +583,12 @@
     var f = e + (r < SHIFT2 ? 2 : (r < SHIFT2 + SHIFT1 ? 1 : 0));
     for(; f >= 1; f--){
       var pool = ITEMS.filter(function(x){ return x.f === f; });
-      if(pool.length) return pick(pool);
+      if(pool.length){
+        var wt = function(x){ return (x.w || 1) * (x.x && S.chapter >= 2 ? CH2_CURSE_MULT : 1); };
+        var tot = pool.reduce(function(a, x){ return a + wt(x); }, 0), r2 = Math.random() * tot;
+        for(var j = 0; j < pool.length; j++){ r2 -= wt(pool[j]); if(r2 < 0) return pool[j]; }
+        return pool[pool.length - 1];
+      }
     }
     return pick(ITEMS.filter(function(x){ return x.f === 1; }));
   }
@@ -419,6 +655,9 @@
       for(var k=0;k<n;k++) S.offers.push(makeOffer(p.id));
     }
     if(!S.offers.length) S.offers.push(makeOffer("kai"));
+    S.acts = {};
+    S.pushesThisWeek = 0;
+    S.rumor = S.chapter >= 2 ? pick(TOWN).id : null;
   }
 
   /* ========== 行動 ========== */
@@ -446,6 +685,7 @@
     } else if(ratio >= 0.95){ r.rel += 1; }
 
     S.gold -= price;
+    if(o.item.f && o.item.f >= 2) S.acts.delve = 1;   // 深い階の品を買った = 深層の冒険者と関わった
     S.stock.push({
       id: uid++, item: o.item, cost: price,
       unknown: o.unknown, hunch: o.hunch,
@@ -477,17 +717,20 @@
     if(c > S.gold){ note("鑑定料が払えない。"); render(); return; }
     S.gold -= c;
     st.revealed = true; st.unknown = false;
+    S.acts.appraise = 1;
     learn(2);
     note(st.item.x
-      ? ("鑑定料 " + g(c) + " G。「" + st.item.n + "」― 呪われている。売り物にならない。")
+      ? ("鑑定料 " + g(c) + " G。「" + st.item.n + "」― 呪われている。見かけは " + g(st.item.look) + " G の品。")
       : ("鑑定料 " + g(c) + " G。「" + st.item.n + "」、正価 " + g(st.item.v) + " G。"));
     render(); save();
   }
 
+  // 呪われた品も店頭に出せる(呪いを伏せて売る)。売れたら業は買い手へ移る
   function toShelf(stockId, price){
     var st = S.stock.find(function(x){ return x.id === stockId; });
-    if(!st || !st.revealed || st.item.x) return;
+    if(!st || !st.revealed) return;
     st.shelf = Math.max(1, Math.round(price));
+    if(st.hold && isCursed(st)) st.hold = null;   // 抱えるのをやめて売りに出す
     render(); save();
   }
   function offShelf(stockId){
@@ -506,10 +749,15 @@
       msg = st.item.x
         ? ("市場は「" + st.item.n + "」を見抜いた。呪物は引き取らない。0 G。")
         : ("市場へ。中身は「" + st.item.n + "」正価 " + g(st.item.v) + " G。未鑑定なので " + g(take) + " G。");
+    } else if(isCursed(st)){
+      take = 0;
+      msg = "市場は呪物を引き取らない。";
+      note(msg); render(); return;
     } else {
-      take = Math.round(truthOf(st) * 0.70);
+      take = Math.round(valOf(st) * 0.70);
       msg = "市場へ。" + g(take) + " G。";
     }
+    S.acts.market = 1;
     S.gold += take;
     circulate(st.item);
     S.stock.splice(i,1);
@@ -523,6 +771,7 @@
     var fee = 30;
     S.gold -= fee;
     if(!st.revealed){ st.revealed = true; learn(2); }
+    if(isCursed(st)) logCurse(st.item).burned += 1;
     S.stock.splice(i,1);
     note("処分料 " + g(fee) + " G。「" + st.item.n + "」は炉に入れた。");
     render(); save();
@@ -541,30 +790,105 @@
     for(var i = S.stock.length - 1; i >= 0; i--){
       var st = S.stock[i];
       if(st.shelf == null) continue;
-      if(Math.random() < sellChance(st.shelf, st.item.v)){
+      if(Math.random() < sellChance(st.shelf, valOf(st))){
         income += st.shelf;
-        lines.push({t:"店頭 ― " + st.item.n, a:st.shelf, s:1});
+        var cur = isCursed(st);
+        lines.push({t:"店頭 ― " + st.item.n + (cur ? "(呪いを伏せて)" : ""), a:st.shelf, s:1});
+        if(cur) pushOut(st, lines);
+        S.acts.market = 1;
         circulate(st.item);
         S.stock.splice(i,1);
       }
     }
     if(!lines.length) lines.push({t:"店頭 ― 売れず", a:0, s:0});
 
+    // 抱えた業の取り立て。済めば呪いは抜け、見かけどおりの品になる
+    S.stock.forEach(function(st){
+      if(!st.hold || st.hold.due === null || st.hold.due > S.week) return;
+      var c = Math.round(st.hold.cost * (tier("T1") ? T1_HOLD_MULT : 1));
+      // 手元の金で払えない分は、品そのものから取られる(取り立てで店は潰れない)
+      var cash = Math.min(c, Math.max(0, S.gold + income - RENT - WAGE));
+      var fromItem = c - cash;
+      income -= cash;
+      if(fromItem > 0) st.cut = (st.cut || 0) + fromItem;
+      lines.push({t:"災難 ― 抱えていた「" + st.item.n + "」(そのあと呪いが抜けた" + (fromItem > 0 ? "。払えない " + g(fromItem) + " G は品の値から" : "") + ")", a:-cash, s:-1});
+      logCurse(st.item).delays.push(S.week - st.hold.start);
+      st.cleansed = true; st.hold = null;
+    });
+
+    if(tier("T4") && S.contracts.length){
+      var ap = T4_INCOME * S.contracts.length;
+      income += ap;
+      lines.push({t:"柱たちとの賭けの話", a:ap, s:1});
+    }
+
     lines.push({t:"家賃", a:-RENT, s:-1});
     lines.push({t:"店番の賃金", a:-WAGE, s:-1});
     S.gold += income - RENT - WAGE;
 
+    // 柱: 抱えているあいだの嫌疑・口を滑らせる・活動に惹かれて来る者
+    if(S.chapter >= 2){
+      S.contracts.forEach(function(c){
+        var d = devil(c.no);
+        S.susp += d.legions / 100 * UPKEEP_SUSP_PER100;
+        if(S.heard[c.no] === undefined && S.week - c.since >= FRAGMENT_WEEKS){
+          S.heard[c.no] = S.week;
+          lines.push({t:d.name + "が口を滑らせた(帳面へ)", a:0, s:0});
+        }
+      });
+      resolveFacts();
+      if(Math.random() < TRADE_EVENT){
+        var pool = DD.devils.filter(function(d){ return !d.vice && d.chapter <= S.chapter && S.acts[d.trigger] && !busy(d.no); });
+        if(pool.length){
+          var ld = leads(), lp = pool.filter(function(d){ return ld[d.no]; });
+          var td = (lp.length && Math.random() < LEAD_BIAS) ? pick(lp) : pick(pool);
+          addVisitor(td, S.week + 1, null);
+        }
+      }
+    }
+
+    // 街の様子と嫌疑。帳場で見えるのは GAUGE_LAG 週前の様子にぶれが乗ったもの
+    S.susp = Math.max(0, S.susp - SUSP_DECAY * (tier("T3") ? T3_DECAY_MULT : 1));
+    S.folk = Math.min(FOLK_START, S.folk + FOLK_REGEN);
+    var back = S.hist.length - GAUGE_LAG;
+    var past = back >= 0 ? S.hist[back].folk : FOLK_START;
+    S.hist.push({w:S.week, folk:S.folk, obs:Math.max(0, Math.min(FOLK_START, past + GAUGE_NOISE * (2 * Math.random() - 1))),
+      susp:S.susp, pushes:S.pushesThisWeek});
+
     S.report = {week:S.week, lines:lines, net:income - RENT - WAGE};
     S.week += 1;
     S.estOff = pick([-1, 0, 0, 1]);
+    S.visitors = S.visitors.filter(function(v){ return v.until >= S.week; });
 
+    var ch2End = S.ch2Start !== null ? S.ch2Start + CH2_WEEKS : null;
     if(S.gold < 0){ S.over = {win:false, why:"金が尽きた。"}; }
-    else if(S.gold >= S.goal){ S.over = {win:true, why:S.noTrue ? "店は続く。ただし、呪われた者に真の結末は来ない。" : "店は続く。"}; }
-    else if(S.week > WEEKS){ S.over = {win:false, why:"期日が来た。" + g(S.goal) + " G に届かなかった。"}; }
+    else if(S.folk <= 0){ S.over = {win:false, why:"前線が崩れた。業を背負わされた街に、戦を支える者が残っていない。"}; }
+    else if(S.susp >= SUSP_LIMIT){ S.over = {win:false, why:"査察が入った。白い者たちは、誰が仕掛けたかを問わない。"}; }
+    else if(S.chapter === 1 && S.gold >= S.goal){ startCh2(); newWeek(); }
+    else if(S.chapter === 1 && S.week > WEEKS){ S.over = {win:false, why:"期日が来た。" + g(S.goal) + " G に届かなかった。"}; }
+    else if(S.chapter === 2 && S.week >= ch2End){
+      S.over = S.gold >= S.goal
+        ? {win:true, why:"第二章を越えた。" + (S.noTrue ? "ただし、呪われた者に真の結末は来ない。" : "店は続く。")}
+        : {win:false, why:"第二章の期日が来た。" + g(S.goal) + " G に届かなかった。"};
+    }
     else { newWeek(); }
 
     render(); save();
     window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  // 第一章の終わり。悪魔はまだ出さず、気配だけ置く
+  function startCh2(){
+    var handled = Object.keys(S.curseLog).some(function(k){ var c = S.curseLog[k]; return c.pushed + c.held > 0; });
+    var sign = S.diff === "dboy"
+      ? "D-BOY が帳場の隅で言う。「次の章では、あれが来る」。何が、とは言わない。"
+      : (handled
+        ? "捌いた呪物の空き箱に、封印の跡が残っている。自分の筆跡ではない。"
+        : "帳簿の払いの欄に、知らない筆跡の一行が書き足されている。額は空欄のままだ。");
+    S.chapter = 2;
+    S.ch2Start = S.week;
+    S.goal = CH2_GOAL;
+    S.interlude = {title:"第一章 了", text:sign};
   }
 
   /* ========== 描画 ========== */
@@ -654,14 +978,22 @@
         if(st.hunch) chips += S.sight ? '<span class="chip cursed">呪われている</span>' : '<span class="chip warn">嫌な感じがする</span>';
       } else {
         name = '<span class="item-name">' + esc(st.item.n) + '</span>';
-        if(st.item.x) chips += '<span class="chip cursed">呪われている</span>';
+        if(isCursed(st)) chips += '<span class="chip cursed">呪われている</span>';
+        if(st.cleansed) chips += '<span class="chip clean">呪いが抜けた</span>';
+        if(st.hold){
+          // 取り立ての時は裏の規則(T1)を知って初めて読める。それまでは「抱えている」だけ
+          var when = !tier("T1") ? "" : (st.hold.due === null ? " ・ この代には取り立てが来ない"
+            : " ・ 取り立てまで あと " + Math.max(0, st.hold.due - S.week) + " 週");
+          chips += '<span class="chip hold">抱えている' + when + '</span>';
+        }
       }
-      if(st.shelf != null) chips += '<span class="chip shelf">店頭 ' + g(st.shelf) + ' G</span>';
+      if(st.shelf != null) chips += '<span class="chip shelf">店頭 ' + g(st.shelf) + ' G' + (isCursed(st) ? '(呪いを伏せて)' : '') + '</span>';
 
+      var cur = st.revealed && isCursed(st);
       var figs = '<div class="figs">' +
         '<div class="fig"><span class="k">仕入れ</span><span class="v num">' + g(st.cost) + ' G</span></div>' +
-        (st.revealed && !st.item.x
-          ? '<div class="fig"><span class="k">正価</span><span class="v num est">' + g(st.item.v) + ' G</span></div>'
+        (st.revealed
+          ? '<div class="fig"><span class="k">' + (cur ? "見かけの値" : "正価") + '</span><span class="v num est">' + g(valOf(st)) + ' G</span></div>'
           : '') +
         '</div>';
 
@@ -669,24 +1001,27 @@
       if(!st.revealed){
         acts += '<button data-act="appraise" data-id="' + st.id + '">鑑定に出す（' + g(apprCost(st)) + ' G）</button>';
       }
-      if(st.revealed && !st.item.x){
+      if(st.revealed){
         if(st.shelf == null){
-          acts += '<button class="primary" data-act="shelf" data-id="' + st.id + '">店頭に出す</button>';
+          acts += '<button class="primary" data-act="shelf" data-id="' + st.id + '">' + (cur ? "呪いを伏せて店頭に出す" : "店頭に出す") + '</button>';
         } else {
           acts += '<button data-act="unshelf" data-id="' + st.id + '">値を付け直す</button>';
         }
       }
-      if(st.shelf == null){
+      if(cur && !st.hold && st.shelf == null){
+        acts += '<button data-act="hold" data-id="' + st.id + '">抱える</button>';
+      }
+      if(st.shelf == null && !cur){
         acts += '<button data-act="market" data-id="' + st.id + '">市場に流す</button>';
       }
-      if(st.revealed && st.item.x){
+      if(cur){
         acts += '<button class="danger" data-act="discard" data-id="' + st.id + '">処分する（30 G）</button>';
       }
       acts += '</div>';
 
-      var setter = (st.revealed && !st.item.x && st.shelf == null)
+      var setter = (st.revealed && st.shelf == null)
         ? '<div class="priceset" id="ps-' + st.id + '" hidden>' +
-            '<input type="number" id="pi-' + st.id + '" value="' + st.item.v + '" min="1" step="5" aria-label="店頭価格">' +
+            '<input type="number" id="pi-' + st.id + '" value="' + valOf(st) + '" min="1" step="5" aria-label="店頭価格">' +
             '<button class="primary" data-act="setprice" data-id="' + st.id + '">この値で並べる</button>' +
             '<span class="odds" id="pc-' + st.id + '"></span>' +
           '</div>'
@@ -707,7 +1042,7 @@
     var out = document.getElementById("pc-" + id);
     var upd = function(){
       var v = Math.max(1, +inp.value || 1);
-      out.innerHTML = "毎週 <span class=\"num\">" + Math.round(sellChance(v, st.item.v)*100) + "%</span> で売れる見込み";
+      out.innerHTML = "毎週 <span class=\"num\">" + Math.round(sellChance(v, valOf(st))*100) + "%</span> で売れる見込み";
     };
     inp.addEventListener("input", upd);
     upd();
@@ -745,6 +1080,140 @@
       "<br><span style=\"color:var(--muted)\">段が一つ上がるたび、次の段には約1.7倍の学びが要る。効きは鈍っていく。</span>";
   }
 
+  /* ---- 第二章: 訪ねてきた者・契約 ---- */
+  function renderVisitors(){
+    var sec = document.getElementById("sec-visitors");
+    sec.hidden = S.chapter < 2;
+    if(sec.hidden) return;
+    var el = document.getElementById("visitors");
+    var rows = S.visitors.map(function(v){
+      var d = devil(v.no);
+      var cost = (d.legions / 10 * SUMMON_SUSP_PER10).toFixed(1);
+      var full = S.contracts.length >= cap();
+      return '<div class="row"><div class="devil-name">' + esc(d.name) + ' <span class="devil-meta">' + esc(d.en) + '</span></div>' +
+        '<div class="devil-meta">' + esc(d.rank) + ' ・ 軍団 ' + d.legions + ' ・ ' + esc(d.office) + '</div>' +
+        '<div class="devil-event">' + esc(d.event) + '</div>' +
+        '<div class="acts"><button class="primary" data-act="contract" data-no="' + d.no + '"' + (full ? ' disabled' : '') + '>契約する(嫌疑 +' + cost + ')</button>' +
+        '<button class="quiet" data-act="dismiss" data-no="' + d.no + '">帰す</button>' +
+        (full ? '<span class="odds">枠がいっぱい。下で誰かとの契約を切れば空く</span>' : '') + '</div></div>';
+    });
+    var cs = '<div class="row"><div class="devil-meta">契約中 ' + S.contracts.length + ' / ' + cap() + '</div>' +
+      (S.contracts.length ? S.contracts.map(function(c){
+        var d = devil(c.no);
+        return '<div style="display:flex;align-items:baseline;gap:10px;margin-top:8px;flex-wrap:wrap">' +
+          '<span class="devil-name" style="font-size:14px">' + esc(d.name) + '</span>' +
+          '<span class="devil-meta">軍団 ' + d.legions + ' ・ 第' + c.since + '週から ・ ' + (S.heard[c.no] !== undefined ? "話を聞いた" : "まだ何も漏らしていない") + '</span>' +
+          '<button class="quiet" style="margin-left:auto" data-act="cut" data-no="' + d.no + '">契約を切る</button></div>';
+      }).join("") : '<div class="item-note">まだ誰とも契約していない。</div>') + '</div>';
+    var full2 = S.contracts.length >= cap(), ld = leads();
+    var calls = callable();
+    var cl = calls.length ? '<div class="row"><div class="devil-meta">呼べる者(一度訪ねてきた者。こちらから呼べる)</div>' +
+      calls.map(function(no){
+        var d = devil(no);
+        return '<div style="display:flex;align-items:baseline;gap:10px;margin-top:8px;flex-wrap:wrap">' +
+          '<span class="devil-name" style="font-size:14px">' + esc(d.name) + '</span>' +
+          '<span class="devil-meta">' + esc(d.rank) + ' ・ 軍団 ' + d.legions + (ld[no] ? ' ・ <b style="color:var(--brass)">帳面で名指しされている</b>' : '') + '</span>' +
+          '<button style="margin-left:auto" data-act="contract" data-no="' + no + '"' + (full2 ? ' disabled' : '') + '>呼んで契約する(嫌疑 +' + (d.legions / 10 * SUMMON_SUSP_PER10).toFixed(1) + ')</button></div>';
+      }).join("") + '</div>' : '';
+    el.innerHTML = (rows.length ? rows.join("") : '<div class="empty">今は誰も来ていない。呪われた品を扱ったり、町に顔を出したりすると、見に来る者がいる。</div>') + cs + cl;
+  }
+
+  function renderTown(){
+    var sec = document.getElementById("sec-town");
+    sec.hidden = !(S.chapter >= 2 && S.rumor);
+    if(sec.hidden) return;
+    var t = TOWN.filter(function(x){ return x.id === S.rumor; })[0];
+    document.getElementById("town").innerHTML = '<div class="row"><div class="item-name" style="font-size:15px">' + esc(t.n) + '</div>' +
+      '<div class="acts">' + (S.acts[S.rumor] ? '<span class="odds">顔を出した。</span>'
+        : '<button data-act="town">顔を出す(' + TOWN_FEE + ' G)</button>') + '</div></div>';
+  }
+
+  /* ---- 統計: 帳場の記録から数えて図にしたもの(裏の規則は使わない) ---- */
+  function renderStats(){
+    var sec = document.getElementById("sec-stats");
+    sec.hidden = !S.hist.length;
+    if(sec.hidden) return;
+    var h = S.hist, n = h.length, W = 600, H = 160, L = 30, R = 8, T = 8, B = 20;
+    var x = function(i){ return L + (n <= 1 ? 0 : i * (W - L - R) / (n - 1)); };
+    var y = function(v){ return T + (100 - Math.max(0, Math.min(100, v))) / 100 * (H - T - B); };
+    var path = function(key){ return h.map(function(p, i){ return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p[key]).toFixed(1); }).join(" "); };
+    var bw = Math.max(3, Math.min(14, (W - L - R) / Math.max(1, n) * 0.5));
+    var bars = h.map(function(p, i){
+      if(!p.pushes) return "";
+      var bh = Math.min(H - T - B, p.pushes * 14);
+      return '<rect x="' + (x(i) - bw / 2).toFixed(1) + '" y="' + (H - B - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh + '" fill="var(--brass)" opacity=".55"></rect>';
+    }).join("");
+    var grid = [0, 50, 100].map(function(v){
+      return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--rule-soft)"></line>' +
+        '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + v + '</text>';
+    }).join("");
+    var ticks = h.map(function(p, i){
+      if(n > 12 && i % 2) return "";
+      return '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="var(--muted)">' + p.w + '</text>';
+    }).join("");
+    var t2 = tier("T2");
+    var svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="週ごとの街の様子と嫌疑">' + grid + bars +
+      '<path d="' + path("obs") + '" fill="none" stroke="var(--verd)" stroke-width="2"' + (t2 ? ' opacity=".35"' : '') + '></path>' +
+      (t2 ? '<path d="' + path("folk") + '" fill="none" stroke="var(--verd)" stroke-width="2.4"></path>' : '') +
+      '<path d="' + path("susp") + '" fill="none" stroke="var(--danger)" stroke-width="1.6" stroke-dasharray="4 3"></path>' + ticks + '</svg>';
+    var legend = '<div class="legend"><span><i style="background:var(--verd)"></i>' +
+      (t2 ? "街の様子(今の値)" : "街の便り(" + GAUGE_LAG + "週ほど遅れて届く・ぶれる)") + '</span>' +
+      '<span><i style="background:var(--danger)"></i>嫌疑</span><span><i style="background:var(--brass);height:8px;opacity:.55"></i>呪いを伏せて売れた数</span></div>';
+
+    var keys = Object.keys(S.curseLog);
+    var tbl = keys.length ? '<div class="tally-wrap" style="margin-top:14px"><table class="tally"><thead><tr><th>呪われた品</th><th>伏せて売った</th><th>抱えた</th><th>炉へ</th><th>災難までの週</th><th>そのとき来た者</th></tr></thead><tbody>' +
+      keys.map(function(k){
+        var c = S.curseLog[k];
+        var ds = c.delays.length ? c.delays.slice().sort(function(a, b){ return a - b; }).join("・") : "―";
+        return '<tr><td>' + esc(k) + '</td><td class="n">' + c.pushed + '</td><td class="n">' + c.held + '</td><td class="n">' + c.burned + '</td><td class="num">' + ds + '</td><td>' + (c.devils.length ? esc(c.devils.join("・")) : "―") + '</td></tr>';
+      }).join("") + '</tbody></table></div>' : '<div class="item-note" style="margin-top:10px">呪われた品はまだ扱っていない。</div>';
+    document.getElementById("stats").innerHTML = svg + legend + tbl;
+  }
+
+  /* ---- 帳面: 聞いた口ぶりを話ごとに束ねる。規則の文は出さない(プレイヤーが書く) ---- */
+  var TIER_TEXT = {T1:"抱えた品の取り立ての時が読める", T2:"街の様子が遅れずに見える・業の行き先の重さが軽くなる", T3:"白い者たちの見方が分かり、嫌疑が早く抜ける", T4:"柱たちと世界の行く末を賭けて話せる"};
+  function renderNotes(){
+    var sec = document.getElementById("sec-notes");
+    var heardNos = Object.keys(S.heard).map(Number);
+    sec.hidden = !heardNos.length;
+    if(sec.hidden) return;
+    var groups = {}, order = [];
+    heardNos.sort(function(a, b){ return S.heard[a] - S.heard[b]; }).forEach(function(no){
+      var fid = devil(no).fact;
+      if(!groups[fid]){ groups[fid] = []; order.push(fid); }
+      groups[fid].push(no);
+    });
+    var names = function(nos){ return nos.map(function(no){ return '<b>' + esc(devil(no).name) + '</b>'; }).join("・"); };
+    var unheard = function(fid){ return DD.devils.filter(function(d){ return d.fact === fid && S.heard[d.no] === undefined; }).map(function(d){ return d.no; }); };
+    var html = order.map(function(fid, gi){
+      var f = fact(fid), known = S.known[fid] !== undefined;
+      var preOk = f.pre.every(function(p){ return S.known[p] !== undefined; });
+      var got = groups[fid].length, rest = Math.max(0, f.need - got);
+      var status = known ? "形になった" : ((rest ? "あと " + rest + " 枚" : "枚数はそろった") + (preOk ? "" : " ・ 先に別の話が要る"));
+      var leaks = groups[fid].map(function(no){
+        var d = devil(no);
+        return (preOk || known)
+          ? '<p class="leak">' + esc(d.leak) + '<span class="by">― ' + esc(d.name) + '</span></p>'
+          : '<p class="leak masked">…………<span class="by">― ' + esc(d.name) + '(まだ読めない)</span></p>';
+      }).join("");
+      var lead = "";
+      if(!known){
+        var more = unheard(fid);
+        if(rest && more.length) lead += '<div class="lead">続きを知っていそうな者: ' + names(more) + '</div>';
+        f.pre.filter(function(p){ return S.known[p] === undefined; }).forEach(function(p){
+          var w2 = unheard(p);
+          if(w2.length) lead += '<div class="lead">先の話を知っていそうな者: ' + names(w2) + '</div>';
+        });
+      }
+      var pad = known ? '<textarea data-note="' + fid + '" placeholder="この話を、自分の言葉で書き留める">' + esc(S.notes[fid] || "") + '</textarea>' : "";
+      return '<div class="row"><div class="devil-meta">話 ' + (gi + 1) + ' ・ ' + status + '</div>' + leaks + lead + pad + '</div>';
+    }).join("");
+    var lvT = tierLv();
+    var tiers = ["T1","T2","T3","T4"].filter(function(t){ return tier(t); }).map(function(t){ return '<div class="item-note">・' + TIER_TEXT[t] + '</div>'; }).join("");
+    html += '<div class="row"><div class="devil-meta">形になった話 ' + Object.keys(S.known).length + ' ・ 分かってきたこと ' + lvT + ' 段</div>' + (tiers || '<div class="item-note">まだ何も分からない。</div>') + '</div>';
+    document.getElementById("notes").innerHTML = html;
+  }
+
   function render(){
     var df = diffOf(S.diff);
     document.getElementById("s-diff").textContent = df ? df.n : "旧";
@@ -756,11 +1225,19 @@
     document.getElementById("goal-line").innerHTML =
       WEEKS + "週のうちに " + g(S.goal) + " G";
     document.getElementById("s-depth").textContent = depthEst();
+    document.getElementById("s-folk-k").textContent = tier("T2") ? "街" : "街の便り";
+    document.getElementById("s-folk").textContent = Math.round(folkSeen());
+    var sv = document.getElementById("s-susp");
+    sv.textContent = Math.round(S.susp);
+    sv.className = "v num" + (S.susp >= SUSP_LIMIT * 0.75 ? " neg" : "");
+    document.getElementById("foreword-1").hidden = S.chapter >= 2;
+    document.getElementById("foreword-2").hidden = S.chapter < 2;
+    document.getElementById("goal-line-2").innerHTML = CH2_WEEKS + "週のうちに " + g(CH2_GOAL) + " G";
 
-    renderOffers(); renderStock(); renderReport(); renderEye();
+    renderOffers(); renderVisitors(); renderTown(); renderStock(); renderReport(); renderStats(); renderNotes(); renderEye();
 
     var hint = document.getElementById("foot-hint");
-    var remain = WEEKS - S.week + 1;
+    var remain = S.chapter >= 2 ? S.ch2Start + CH2_WEEKS - S.week : WEEKS - S.week + 1;
     hint.textContent = msg || ("残り " + remain + " 週。目標まで " + g(Math.max(0, S.goal - S.gold)) + " G。");
     msg = "";
 
@@ -770,14 +1247,27 @@
   function renderOver(){
     var old = document.querySelector(".over");
     if(old) old.remove();
+    if(!S.over && S.interlude){
+      var iv = document.createElement("div");
+      iv.className = "over";
+      iv.innerHTML = '<div class="over-box"><h3>' + esc(S.interlude.title) + '</h3>' +
+        '<p>' + esc(S.interlude.text) + '</p>' +
+        '<div class="acts" style="justify-content:center;margin-top:16px"><button class="primary" id="go-ch2">第二章へ</button></div></div>';
+      document.body.appendChild(iv);
+      document.getElementById("go-ch2").addEventListener("click", function(){ S.interlude = null; render(); save(); });
+      return;
+    }
     if(!S.over) return;
     var d = document.createElement("div");
     d.className = "over";
+    var extra = S.chapter >= 2
+      ? '<p>街の様子 ' + Math.round(S.folk) + ' ・ 嫌疑 ' + Math.round(S.susp) + ' ・ 形になった話 ' + Object.keys(S.known).length + ' ・ 会った柱 ' + S.met.length + '</p>'
+      : '';
     d.innerHTML = '<div class="over-box">' +
       '<h3>' + (S.over.win ? "帳尻が合った" : "店じまい") + '</h3>' +
       '<p>' + esc(S.over.why) + '</p>' +
       '<div class="big num">' + g(S.gold) + ' G</div>' +
-      '<p>第' + Math.min(S.week, WEEKS) + '週まで。目利き Lv ' + lv() + '。</p>' +
+      '<p>第' + (S.chapter >= 2 ? S.week - 1 : Math.min(S.week, WEEKS)) + '週まで。目利き Lv ' + lv() + '。</p>' + extra +
       '<div class="acts" style="justify-content:center"><button class="primary" id="again">もう一度はじめる</button></div>' +
     '</div>';
     document.body.appendChild(d);
@@ -829,6 +1319,8 @@
       // 攻略度を入れる前のセーブ。目標は当時の額のまま続ける(黙って変えない)
       if(typeof S.goal !== "number") S.goal = 2500;
       if(typeof S.depth !== "number"){ S.depth = 1; S.estOff = 0; }
+      // 業と悪魔の側を入れる前のセーブ。欄を足すだけ
+      upgrade(S);
       // アイテム参照を復元（保存時はオブジェクトのコピーになっている）
       return true;
     }catch(e){ return false; }
@@ -855,7 +1347,17 @@
     } else if(act === "unshelf"){ offShelf(id);
     } else if(act === "market"){ toMarket(id);
     } else if(act === "discard"){ discard(id);
+    } else if(act === "hold"){ holdItem(id);
+    } else if(act === "contract"){ contract(+b.dataset.no);
+    } else if(act === "dismiss"){ dismiss(+b.dataset.no);
+    } else if(act === "cut"){ cut(+b.dataset.no);
+    } else if(act === "town"){ goTown();
     }
+  });
+  // 帳面の書き込み。打つたびに保存し、描き直さない(入力中のカーソルを壊さない)
+  document.addEventListener("input", function(ev){
+    var t = ev.target;
+    if(t && t.dataset && t.dataset.note){ S.notes[t.dataset.note] = t.value; save(); }
   });
 
   document.getElementById("end-week").addEventListener("click", function(){
