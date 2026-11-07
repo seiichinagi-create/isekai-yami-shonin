@@ -198,5 +198,568 @@
    "name": "邪定",
    "source": "八邪(八正道の裏)"
   }
+ ],
+ "costs_fields": {
+  "give": "差し出すもの",
+  "collect_when": "取り立ての時",
+  "transfer_to": "移せる先",
+  "residue": "移すと残るもの"
+ },
+ "costs": [
+  {
+   "id": "C1",
+   "tale": {
+    "book": "今昔物語集",
+    "volume": "巻20",
+    "number_or_title": "第2話「震旦天狗智羅永寿渡此朝語」",
+    "url_checked": "https://yatanavi.org/text/k_konjaku/k_konjaku20-2"
+   },
+   "retribution_shape": "力比べに来た大天狗が、強そうな相手には近づけず、無害に見えた相手に油断して寄り、護衛の童に腰を踏み折られる。湯治させられて国へ送り返される。",
+   "give": "格上に挑む腕と引き換えに、いちばん弱く見える取引相手への警戒",
+   "collect_when": "格下と見くびった相手との取引の場で、一度に",
+   "transfer_to": "格上の階層へ挑む冒険者(品を持たせて送り出す)",
+   "residue": "腰を折られた者の湯治と送り返しの費用。売り手の店に休業として残る",
+   "status": "verified"
+  },
+  {
+   "id": "C2",
+   "tale": {
+    "book": "宇治拾遺物語",
+    "volume": "巻3",
+    "number_or_title": "第16話(通し48)「雀報恩事」",
+    "url_checked": "https://yatanavi.org/text/yomeiuji/uji048"
+   },
+   "retribution_shape": "他人の当たりを写そうと、自分で手負いの雀を作る。同じ器(瓢)が中身を反転させて返り、本人と子まで死ぬ。★本文の結びは「物うらやみ」(嫉妬)寄り。ここでは自分で傷を作って得を養殖する手口の側を採った。",
+   "give": "当たりの複製(他人が当てた仕入れを、自分で仕込んで作り直す権利)と引き換えに、器の中身の保証",
+   "collect_when": "器を開けた時(品を開封した瞬間)",
+   "transfer_to": "未開封のまま、器ごと買う者",
+   "residue": "仕込みの元手は戻らない。開ける前に売ったことは、中身を知っていた痕跡として残る",
+   "status": "verified"
+  },
+  {
+   "id": "C3",
+   "tale": {
+    "book": "宇治拾遺物語",
+    "volume": "巻9",
+    "number_or_title": "第1話(通し106)「滝口道則習術事」",
+    "url_checked": "https://yatanavi.org/text/yomeiuji/uji106"
+   },
+   "retribution_shape": "忍んだ寝所で、手を伸ばした最中に器官そのものが消える。続いた従者も全員同じ目に遭う。翌朝、紙包みで九つまとめて返ってくる(罰でなく郡司の術)。",
+   "give": "欲の道具そのものを、一晩だけ預ける",
+   "collect_when": "手を伸ばしたその場で取り上げ、翌朝に包みで返す",
+   "transfer_to": "同じ扉を順に試す雇い人・従者(試した者は全員同じく預ける)",
+   "residue": "包みが届くまでの空白。それと「消す術」への好奇心(次の呪物の需要になる)",
+   "status": "verified"
+  },
+  {
+   "id": "C4",
+   "tale": {
+    "book": "宇治拾遺物語",
+    "volume": "巻1",
+    "number_or_title": "第3話「鬼に瘤取らるる事」",
+    "url_checked": "https://yatanavi.org/text/yomeiuji/uji003"
+   },
+   "retribution_shape": "人の得を真似た翁は、罪(うらやみ)ではなく舞が下手だという、ずれた基準で査定される。前の翁が預けた瘤を反対の頬に足され、その場で瘤が二つになる。",
+   "give": "他人の当たりを真似る機会と引き換えに、他人が手放した負債を引き受ける枠",
+   "collect_when": "真似の出来を査定されたその場",
+   "transfer_to": "次に同じ真似をしに来る競合(預かりの瘤は質として次の者へ回せる)",
+   "residue": "自分の元の負債(もとの瘤)は消えずに残る",
+   "status": "verified"
+  },
+  {
+   "id": "C5",
+   "tale": {
+    "book": "宇治拾遺物語",
+    "volume": "巻1",
+    "number_or_title": "第18話「利仁暑預粥事」",
+    "url_checked": "https://yatanavi.org/text/yomeiuji/uji018"
+   },
+   "retribution_shape": "「芋粥に飽きたい」という願いが、家の高さに積まれた芋と大釜で過剰に叶う。椀一杯も食べないうちに「飽きにたり」で欲が死ぬ。",
+   "give": "欲しい量の上限(飽きる点)を預ける",
+   "collect_when": "納品の瞬間。山のような量とともに",
+   "transfer_to": "余った山はそのまま在庫として売れる",
+   "residue": "その品目への自分の欲(買い気)は戻らない",
+   "status": "verified"
+  },
+  {
+   "id": "C6",
+   "tale": {
+    "book": "ジャータカ",
+    "volume": "第313話(Cowell 英訳 Vol.III)",
+    "number_or_title": "Khantivādi-Jātaka(忍辱仙人本生)",
+    "url_checked": "https://static.sirimangalo.org/old/jataka/3.htm"
+   },
+   "retribution_shape": "怒るたびに相手の体を一つずつ削った王が、相手の視界を出た瞬間に大地が裂けて沈む。相手は最後まで怒らない。★筋の通りすぎた話。滑稽な瞋恚の話が見つからず、これを採った。",
+   "give": "怒りの数だけ、相手から一つずつ取り上げる権",
+   "collect_when": "取引の場を離れ、相手の目から外れた時。まとめて",
+   "transfer_to": "品を持たせた使い(取り上げに行かせた者)",
+   "residue": "取り上げられた側は恨まずに残る。取り返しは来ないが、取り上げたものも返らない",
+   "status": "verified"
+  },
+  {
+   "id": "C7",
+   "tale": {
+    "book": "宇治拾遺物語",
+    "volume": "巻1",
+    "number_or_title": "第12話「児のかい餅するに空寝したる事」",
+    "url_checked": "https://yatanavi.org/text/yomeiuji/uji012"
+   },
+   "retribution_shape": "二度目の呼びかけを待って空寝するうちに、分け前を食べ尽くされる。「無期の後に」返事をして笑われる。",
+   "give": "一度目の呼びかけ(機会の初回の知らせ)",
+   "collect_when": "聞き流した直後から静かに(分け前の減る音だけが聞こえる)",
+   "transfer_to": "同席の競合(呼んだ側がそのまま取り分を食べる)",
+   "residue": "遅すぎる返事が、笑いとして評判に残る",
+   "status": "verified"
+  },
+  {
+   "id": "B01",
+   "tale": {
+    "book": "宇治拾遺物語",
+    "volume": "巻11",
+    "number_or_title": "第3話(通し126)「晴明を心見る僧の事」",
+    "url_checked": "https://yatanavi.org/text/yomeiuji/uji126"
+   },
+   "retribution_shape": "弟子入りを装って晴明の力を試しに来た老僧は、連れてきた式神の童二人を術で隠される。頭を下げてようやく返してもらい、そのまま弟子入りを申し出る。",
+   "give": "相手を試す権利の担保として、連れてきた手駒",
+   "collect_when": "試したその場で取り上げ、降参した時に返す",
+   "transfer_to": "試された相手(手駒は向こうの預かりになる)",
+   "residue": "相手への従属(弟子入り)。試した者が試された者の下に付く",
+   "status": "verified"
+  },
+  {
+   "id": "B02",
+   "tale": {
+    "book": "今昔物語集",
+    "volume": "巻3",
+    "number_or_title": "第22話「盧至長者語」",
+    "url_checked": "https://yatanavi.org/text/k_konjaku/k_konjaku3-22"
+   },
+   "retribution_shape": "独りで楽しんでいる留守に、帝釈が自分そっくりに化けて蔵を開け、財を配る。本物は自分が自分だと証明できず、妻子も国王も偽物の側を選ぶ。★本来は慳貪の話。",
+   "give": "「自分であること」の証明(名義・印)",
+   "collect_when": "持ち主が独りで楽しんでいる留守の間に",
+   "transfer_to": "名義の写し(偽物の自分が、品も蔵も持つ)",
+   "residue": "本人は残るが、家族と取引先は写しの側に付く",
+   "status": "verified"
+  },
+  {
+   "id": "B03",
+   "tale": {
+    "book": "法句譬喩経",
+    "volume": "巻1",
+    "number_or_title": "無常品 第1話(四梵志が死を逃れようと隠れる話)",
+    "url_checked": "https://zh.wikisource.org/wiki/法句譬喻經/卷一"
+   },
+   "retribution_shape": "七日後の死を知った四兄弟が、海中・山中・虚空・市場の雑踏に分かれて隠れる。期日に全員が死ぬ。見つかったのは手抜きをした市場の一人だけ。",
+   "give": "取り立ての期日を、先に知る",
+   "collect_when": "期日どおり。どこに隠れていても",
+   "transfer_to": "品を分けて持たせた複数の者(分けても全員に同じ日に来る)",
+   "residue": "隠れ家にかけた費用。見つかるのは、いちばん安く隠れた者の分だけ",
+   "status": "verified"
+  },
+  {
+   "id": "B04",
+   "tale": {
+    "book": "今昔物語集",
+    "volume": "巻16",
+    "number_or_title": "第38話「紀伊国人邪見不信蒙現罸語」",
+    "url_checked": "https://yatanavi.org/text/k_konjaku/k_konjaku16-38"
+   },
+   "retribution_shape": "妻を連れ戻し導師を罵った男に、罵った口ではなく陰部へ、蟻が群がるような激痛が来る。ほどなく死ぬ。的の外れた即時の取り立て。",
+   "give": "取り立てる部位を選ぶ権(どこに来るかを悪魔に任せる)",
+   "collect_when": "直後。いちばん気を抜いた時",
+   "transfer_to": "品を受け取った次の持ち主(ただし来る場所は選べない)",
+   "residue": "罵った相手には何も起きない。口は無傷のまま残る",
+   "status": "verified"
+  },
+  {
+   "id": "B05",
+   "tale": {
+    "book": "今昔物語集",
+    "volume": "巻4",
+    "number_or_title": "第27話「護法清弁二菩薩空有諍語」",
+    "url_checked": "https://yatanavi.org/text/k_konjaku/k_konjaku4-27"
+   },
+   "retribution_shape": "自分の説を裁けるのは未来の仏だけだと言い、生身で阿素洛宮の岩屋に籠もって待つ。戸は閉じ、論争の決着は語られない。",
+   "give": "決着(自分の見立ての答え合わせ)を、はるか先へ預ける",
+   "collect_when": "来ない。待つあいだ、ずっと店を閉める",
+   "transfer_to": "付いて入った者(同調した出資者・仲間)",
+   "residue": "閉じた戸。戻り道は残らない",
+   "status": "verified"
+  },
+  {
+   "id": "B06",
+   "tale": {
+    "book": "今昔物語集",
+    "volume": "巻20",
+    "number_or_title": "第4話「祭天狗僧参内裏現被追語」",
+    "url_checked": "https://yatanavi.org/text/k_konjaku/k_konjaku20-4"
+   },
+   "retribution_shape": "天狗を祭る行法の聖の加持は本当に効き、帝の病も治る。だが最中に清涼殿へ犬の糞の臭いが満ち、聖は投げ出されて出どころを白状させられ、追い払われる。",
+   "give": "効き目の出どころ(何の力で効いたか)を伏せておく",
+   "collect_when": "いちばん大事な客の前で、効いている最中",
+   "transfer_to": "施術した使い手(客は治ったまま、代償は使い手に来る)",
+   "residue": "効き目は残る。場に臭い(痕跡)も残る",
+   "status": "verified"
+  },
+  {
+   "id": "B07",
+   "tale": {
+    "book": "今昔物語集",
+    "volume": "巻19",
+    "number_or_title": "第21話「以仏物餅造酒見蛇語」",
+    "url_checked": "https://yatanavi.org/text/k_konjaku/k_konjaku19-21"
+   },
+   "retribution_shape": "施さずに溜めた仏物の餅で酒を仕込むと、隠した夫婦の目にだけ壺の中が蛇に見える。こっそり捨てた壺を拾った酒飲みには上等の酒で、無事に飲み干された。",
+   "give": "自分の品の本当の姿を見る目(隠した品だけが、自分には蛇に見える)",
+   "collect_when": "隠して寝かせた品を開けた時",
+   "transfer_to": "こっそり流した先の者(向こうにはただの上物)",
+   "residue": "流した品が向こうで値を出したと後から聞かされる恥",
+   "status": "verified"
+  },
+  {
+   "id": "B08",
+   "tale": {
+    "book": "宇治拾遺物語",
+    "volume": "巻12",
+    "number_or_title": "第9話(通し145)「穀断の聖、不実露顕の事」",
+    "url_checked": "https://yatanavi.org/text/yomeiuji/uji145"
+   },
+   "retribution_shape": "穀断ちを称して敬われた聖の偽りが、自分の糞(米が混じる)と畳の下の隠し米から露見する。「穀糞の聖」とはやされて逃げる。",
+   "give": "偽りの評判と引き換えに、毎日の「出」(排出物・帳簿の払い)を晒す",
+   "collect_when": "からかいに来た若い者が、ふいに調べた時",
+   "transfer_to": "畳の下の隠し在庫を引き継いだ者",
+   "residue": "あだ名が評判として残る",
+   "status": "verified"
+  },
+  {
+   "id": "B09",
+   "tale": {
+    "book": "宇治拾遺物語",
+    "volume": "巻2",
+    "number_or_title": "第5話(通し23)「用経荒巻の事」",
+    "url_checked": "https://yatanavi.org/text/yomeiuji/uji023"
+   },
+   "retribution_shape": "取り入るための鯛の荒巻を客の前で格好をつけて開くと、足駄や古い藁沓がこぼれ出る(運ぶ途中で中身が抜かれていた)。笑いものになり、出入りできなくなる。",
+   "give": "献上品の中身の保証(運ぶ途中で抜かれる)",
+   "collect_when": "いちばん見せたい相手の前で開けた時",
+   "transfer_to": "運び役・預かり役(責めは回せるが、笑われるのは本人)",
+   "residue": "出入りの止まった得意先",
+   "status": "verified"
+  },
+  {
+   "id": "B10",
+   "tale": {
+    "book": "今昔物語集",
+    "volume": "巻20",
+    "number_or_title": "第29話「河内国人殺馬得現報語」",
+    "url_checked": "https://yatanavi.org/text/k_konjaku/k_konjaku20-29"
+   },
+   "retribution_shape": "限度を超えて瓜を積み、泣く馬を打ち続けた瓜売りが、後日、湯を沸かした釜へ自分の両目を落として煮る。泣いた目が目として返る。★霊異記上巻21の同話とされるが、関係は未照合。",
+   "give": "運び手の限度を超えて積む権(運搬の上限)と引き換えに、目",
+   "collect_when": "後日。関係のない場面(釜の湯を沸かした時)",
+   "transfer_to": "鞭と荷鞍ごと品を買った運び屋",
+   "residue": "売り切った儲けは残る",
+   "status": "verified"
+  },
+  {
+   "id": "B11",
+   "tale": {
+    "book": "宇治拾遺物語",
+    "volume": "巻13",
+    "number_or_title": "第8話(通し168)「上出雲寺別当、父の鯰になりたるを知りながら殺して食ふ事」",
+    "url_checked": "https://yatanavi.org/text/yomeiuji/uji168"
+   },
+   "retribution_shape": "夢で父の化身と告げられた鯰を、知りながら殺して食べる。食べている最中に大骨が喉に刺さり、もがいて死ぬ。",
+   "give": "品の素性を知ったうえで使う(素性の告知を受け取る)",
+   "collect_when": "使っている最中に、品の芯(骨)から",
+   "transfer_to": "素性を知らない者(知らずに使う者には骨が刺さらない)",
+   "residue": "その品目の需要が家から消える(妻はそれ以来、鯰を食べない)",
+   "status": "verified"
+  },
+  {
+   "id": "B12",
+   "tale": {
+    "book": "宇治拾遺物語",
+    "volume": "巻11",
+    "number_or_title": "第9話(通し133)「空入水したる僧の事」",
+    "url_checked": "https://yatanavi.org/text/yomeiuji/uji133"
+   },
+   "retribution_shape": "大々的に予告した入水が縄に掛かって失敗し、群衆に石を投げられる。それでも後日、自分で「前の入水の上人」と上書きして瓜を贈る。",
+   "give": "人目に対する恥",
+   "collect_when": "予告の当日、群衆の前で",
+   "transfer_to": "予告に乗った見物人(集めた客ごと、次の興行へ回せる)",
+   "residue": "失態そのものが肩書きになり、看板に使える",
+   "status": "verified"
+  },
+  {
+   "id": "B13",
+   "tale": {
+    "book": "今昔物語集",
+    "volume": "巻9",
+    "number_or_title": "第38話「後魏使徒不信三宝得現報遂死語」",
+    "url_checked": "https://yatanavi.org/text/k_konjaku/k_konjaku9-38"
+   },
+   "retribution_shape": "妻の経を井戸に投げ、仏法を潰させた司徒が、4年後に一族の罪に連座する。車で引かれるあいだ口に尿をかけられ続け、五刑を受ける。",
+   "give": "他人の信じるもの(相手の看板・守り札)を捨てる権",
+   "collect_when": "4年後。自分と関係のない一族の罪に連座して",
+   "transfer_to": "血縁(連座する一族)",
+   "residue": "勧めた主君(太武帝)も、のちに殺される",
+   "status": "verified"
+  },
+  {
+   "id": "B14",
+   "tale": {
+    "book": "宇治拾遺物語",
+    "volume": "巻5",
+    "number_or_title": "第10話(通し79)「或僧、人の許にて氷魚盗み食ひたる事」",
+    "url_checked": "https://yatanavi.org/text/yomeiuji/uji079"
+   },
+   "retribution_shape": "主の留守に初物の氷魚を盗み食いした僧の鼻から、一匹出てくる。「目鼻から降るらしい」と切り返し、一同が笑う。罰らしい罰は無い。",
+   "give": "我慢(主の留守に手を出す機会)",
+   "collect_when": "主が戻った席で、鼻から一匹",
+   "transfer_to": "洒落を受けた場の全員(笑えば一同が共犯になる)",
+   "residue": "笑い話としての評判だけ",
+   "status": "verified"
+  },
+  {
+   "id": "B15",
+   "tale": {
+    "book": "日本霊異記",
+    "volume": "上巻",
+    "number_or_title": "第十八縁「憶持法花経得現報示奇表縁」",
+    "url_checked": "http://sybrma.sakura.ne.jp/694nihonryouiki.jou.yori.html"
+   },
+   "retribution_shape": "法華経を誦す男が、どうしても一字だけ覚えられない。前世で経のその一字を燈火で焼いていた。焼け跡のある経巻を前世の家で確かめ、懺悔すると覚えられるようになる。★前世の親の名「日下部猴」の訓みは注釈書で要確認。",
+   "give": "帳簿の一字(一項目)を、ずっと読めなくする",
+   "collect_when": "次の代(来世)まで持ち越して",
+   "transfer_to": "焼けた品を受け継いだ家",
+   "residue": "焼け跡のある現物。突き合わせれば消せる",
+   "status": "verified"
+  },
+  {
+   "id": "B16",
+   "tale": {
+    "book": "宇治拾遺物語",
+    "volume": "巻1",
+    "number_or_title": "第1話「道命阿闍梨、和泉式部の許にて読経し、五条の道祖神聴聞する事」",
+    "url_checked": "https://yatanavi.org/text/yomeiuji/uji001"
+   },
+   "retribution_shape": "行水もせず不浄のまま経を読むと、格上の聴衆(梵天・帝釈)が来ない。代わりに格下の道祖神が「初めて聴けた」と心から礼を言う。★悪徳への当てはめはゆるい(場の乱れ)。",
+   "give": "場の格(清めの手間を省く)",
+   "collect_when": "その晩、その場で",
+   "transfer_to": "入れ替わった客層(格下の客が来る)",
+   "residue": "格下の客からの心からの礼(新しい顧客)",
+   "status": "verified"
+  },
+  {
+   "id": "B17",
+   "tale": {
+    "book": "今昔物語集",
+    "volume": "巻20",
+    "number_or_title": "第13話「愛宕護山聖人被謀野猪語」",
+    "url_checked": "https://yatanavi.org/text/k_konjaku/k_konjaku20-13"
+   },
+   "retribution_shape": "毎夜拝んだ白象の普賢が、猟師の一矢で消える。翌朝、胸を射抜かれた大猪の死骸として見つかる。見破ったのは殺生を生業にする猟師。宇治拾遺 第104話「猟師仏を射る事」は同話。",
+   "give": "自分の目利き(見立て)を、品の放つ光に預ける",
+   "collect_when": "他人が一矢射た翌朝",
+   "transfer_to": "一緒に見ていた者(同じ偽物が見える)",
+   "residue": "獣の死骸(品の正体。素材としての値は残る)",
+   "status": "verified"
+  },
+  {
+   "id": "B18",
+   "tale": {
+    "book": "日本霊異記",
+    "volume": "上巻",
+    "number_or_title": "第十六縁「慈ぶる心無く生けながら兎の皮を剥りて現に悪しき報を得る縁」",
+    "url_checked": "https://religion-in-japan.univie.ac.at/ryo/images/1/19/Snkbt_I-16.pdf"
+   },
+   "retribution_shape": "生きた兎の皮を剥いで放った男に、間もなく全身の毒瘡が出て皮膚がただれ落ち、叫びながら死ぬ。剥いだものと同じ皮が返る。",
+   "give": "品の素材と同じものを、自分の身から",
+   "collect_when": "間もなく(現世のうちに)",
+   "transfer_to": "皮(品)を買った者",
+   "residue": "剥いだ皮は商品として残る",
+   "status": "verified"
+  },
+  {
+   "id": "B19",
+   "tale": {
+    "book": "日本霊異記",
+    "volume": "上巻",
+    "number_or_title": "第十縁「子の物を偸用て牛と作りて役はれ異しき表を示す縁」",
+    "url_checked": "https://religion-in-japan.univie.ac.at/ryo/images/3/38/Snkbt_I-10.pdf"
+   },
+   "retribution_shape": "子に黙って稲十束を取った父が、牛に生まれて子の家で使われ、償う。正体が露見するのは、被を盗んで逃げようとした僧を牛が叱った時。",
+   "give": "盗った分に見合う労役(先物)",
+   "collect_when": "次の代。盗んだ相手の家で",
+   "transfer_to": "盗品を受け取った者(その者の家で、労役として抜かれる)",
+   "residue": "ほかの盗人を見抜いて叱る口(盗人が盗人に説教する)",
+   "status": "verified"
+  },
+  {
+   "id": "B20",
+   "tale": {
+    "book": "ジャータカ",
+    "volume": "第422話",
+    "number_or_title": "Cetiya Jātaka(チェーティヤ王本生)",
+    "url_checked": "https://ancient-buddhist-texts.net/English-Texts/Jataka/422.htm"
+   },
+   "retribution_shape": "世界で最初の嘘をついた王は、守護の天子が去り、口が臭い、宙から地へ落ちる。嘘を重ねるたびに踝・膝・腰・臍・胸と地に沈み、七度目で大地に呑まれる。",
+   "give": "嘘一つごとに、足場を一段",
+   "collect_when": "嘘のたびに一段ずつ。七度目で残りを全部",
+   "transfer_to": "嘘の利益を受けた者(嘘で就けた者に、嘘ごと買い取らせる)",
+   "residue": "嘘で就けた地位は残る",
+   "status": "verified"
+  },
+  {
+   "id": "B21",
+   "tale": {
+    "book": "ジャータカ",
+    "volume": "第349話",
+    "number_or_title": "Sandhibheda Jātaka",
+    "url_checked": "https://ancient-buddhist-texts.net/English-Texts/Jataka/349.htm"
+   },
+   "retribution_shape": "親友の牛と獅子に告げ口して回ったジャッカルは、罰されない。相打ちで死んだ両者の肉を食べる。報いはすべて聞いた側に落ちる。",
+   "give": "二者のあいだの信用",
+   "collect_when": "双方が相打ちになった時。仕掛け人でなく聞き手から",
+   "transfer_to": "告げ口を信じた者(最初から聞き手が背負う)",
+   "residue": "両者の遺骸は仕掛け人の取り分(残りは通りがかりの王が拾う)",
+   "status": "verified"
+  },
+  {
+   "id": "B22",
+   "tale": {
+    "book": "日本霊異記",
+    "volume": "上巻",
+    "number_or_title": "第十九縁「法花経の品を読む人を呰りて現に口喎斜み悪しき報を得る縁」",
+    "url_checked": "https://religion-in-japan.univie.ac.at/ryo/images/4/40/Snkbt_I-19.pdf"
+   },
+   "retribution_shape": "碁の最中に乞食の読経者を声色で嘲った沙弥は、その場で口が歪み、薬でも治らない。ついでに碁は打つたびに負け、相手は打つたびに勝つ。",
+   "give": "口(声色)と、ついでに勝負運",
+   "collect_when": "その場で",
+   "transfer_to": "同席の勝負相手(運は対局相手へ移る)",
+   "residue": "治らない歪み",
+   "status": "verified"
+  },
+  {
+   "id": "B23",
+   "tale": {
+    "book": "ジャータカ",
+    "volume": "第215話",
+    "number_or_title": "Kacchapa Jātaka(別名 Bahubhāṇi「多言」)",
+    "url_checked": "https://ancient-buddhist-texts.net/English-Texts/Jataka/215.htm"
+   },
+   "retribution_shape": "棒をくわえて雁に運ばれる亀が、子らに囃され、言い返そうと口を開けた一瞬に落ちる。王宮の中庭で真っ二つに割れる。",
+   "give": "運んでもらう条件としての沈黙",
+   "collect_when": "囃されて口を開いた瞬間",
+   "transfer_to": "運ばれる荷(品を持たせた客。運び手には及ばない)",
+   "residue": "落ちた場所(思わぬ所へ届く)",
+   "status": "verified"
+  },
+  {
+   "id": "B24",
+   "tale": {
+    "book": "今昔物語集",
+    "volume": "巻1",
+    "number_or_title": "第10話「提婆達多奉諍仏語」",
+    "url_checked": "https://yatanavi.org/text/k_konjaku/k_konjaku1-10"
+   },
+   "retribution_shape": "投げた石の破片が仏の足の親指に当たり、血が出る。毒爪・酔象・比丘尼殺しと逆罪を重ねた末、大地が裂けて地獄へ堕ちる。その穴は今もあると結ぶ。",
+   "give": "最上の取引相手に傷をつける権",
+   "collect_when": "逆罪を重ねた末に、まとめて",
+   "transfer_to": "なし(案: この業だけは品から外れ、持ち主の土地に穴として残る)",
+   "residue": "穴(店の跡地)",
+   "status": "verified"
+  },
+  {
+   "id": "B25",
+   "tale": {
+    "book": "ジャータカ",
+    "volume": "第204話",
+    "number_or_title": "Vīraka Jātaka",
+    "url_checked": "https://zugangzureinsicht.org/tipitaka/kn/j/j05/j204_en.html"
+   },
+   "retribution_shape": "頭目の水鳥に養われていた烏が「色も嘴も同じだ」と真似て水に潜る。水草に絡まり、嘴の先だけ水面に出して溺れる(現在世は破僧した提婆達多の仏の真似)。",
+   "give": "頭目の技の見かけ(色も嘴も同じ)",
+   "collect_when": "真似た技を実際に使った時",
+   "transfer_to": "割って出た一派の新しい頭",
+   "residue": "水面に出た嘴の先だけ(外から見えるのは看板だけ)",
+   "status": "verified"
+  },
+  {
+   "id": "B26",
+   "tale": {
+    "book": "発心集",
+    "volume": "第三",
+    "number_or_title": "第8話(通し33)「蓮花城、入水の事」",
+    "url_checked": "https://yatanavi.org/text/hosshinju/h_hosshinju3-08"
+   },
+   "retribution_shape": "入水の瞬間に後悔した聖は、止めてもらえず沈む。その後悔が執着になって往生を失い、手伝った知人に霊として取り憑く。",
+   "give": "最後の瞬間に取り消す権",
+   "collect_when": "後日。手伝った者の身体に",
+   "transfer_to": "取引を手伝った仲介人",
+   "residue": "見物人の前で入水したという評判",
+   "status": "verified"
+  },
+  {
+   "id": "B27",
+   "tale": {
+    "book": "宇治拾遺物語",
+    "volume": "巻6",
+    "number_or_title": "第4話(通し86)「清水寺に二千度参詣の者、双六に打入る事」",
+    "url_checked": "https://yatanavi.org/text/yomeiuji/uji086"
+   },
+   "retribution_shape": "目に見えない二千度参詣の功徳を、双六の賭け物として証文で渡す。本気で受け取った側は妻と富と官を得て、渡した側はほどなく獄に入る。",
+   "give": "目に見えない資産(信用・功徳)を、証文にする",
+   "collect_when": "証文を書いて、ほどなく",
+   "transfer_to": "本気で受け取る者",
+   "residue": "証文(移したことの証拠)",
+   "status": "verified"
+  },
+  {
+   "id": "B28",
+   "tale": {
+    "book": "日本霊異記",
+    "volume": "下巻",
+    "number_or_title": "第二十六縁「強ひて理にあらずして債を徴りて多く倍して取りて現に悪しき死の報を得る縁」",
+    "url_checked": "https://religion-in-japan.univie.ac.at/ryo/images/6/63/Snkbt_III-26.pdf"
+   },
+   "retribution_shape": "小さい升で貸して大きい升で取り立て、酒を水で割った女が、死後七日目に腰から上を牛として蘇る。家族は牛七十頭を含む財を寄進し、貸しを免じる。",
+   "give": "升目の差(貸しと取り立ての差益)",
+   "collect_when": "死後。七日寝かせた体で",
+   "transfer_to": "家族(貸しを免じれば止まる)",
+   "residue": "牛七十頭の寄進。業は家畜という商品の形で清算される",
+   "status": "verified"
+  },
+  {
+   "id": "B29",
+   "tale": {
+    "book": "今昔物語集",
+    "volume": "巻20",
+    "number_or_title": "第7話「染殿后為天狗被嬈乱語」",
+    "url_checked": "https://yatanavi.org/text/k_konjaku/k_konjaku20-7"
+   },
+   "retribution_shape": "后に欲した聖が、修行の力を逆向きに使い、断食死して鬼になって望みを叶える。巻き添えは捕らえた者の急死と、その子らの狂死。帝にも祓えない。",
+   "give": "修行で積んだ力の全部を、一つの望みへ",
+   "collect_when": "先に自分の死。それから望みが叶う",
+   "transfer_to": "邪魔をした者とその子ら(巻き添え)",
+   "residue": "誰も取り消せない契約(帝にも祓えない)",
+   "status": "verified"
+  },
+  {
+   "id": "B30",
+   "tale": {
+    "book": "今昔物語集",
+    "volume": "巻11",
+    "number_or_title": "第24話「久米仙人始造久米寺語」",
+    "url_checked": "https://yatanavi.org/text/k_konjaku/k_konjaku11-24"
+   },
+   "retribution_shape": "飛行の術を得た仙人が、洗濯女の脛を一目見て墜落し、俗人に戻る。だが後に祈って材木を空から飛ばし、免田をもらって寺を建てる。締まらない。",
+   "give": "力(飛ぶ術)を、一瞬の視線で",
+   "collect_when": "見た瞬間",
+   "transfer_to": "落ちた先(女と結婚して、店ごと俗へ戻る)",
+   "residue": "力の残り滓。あとで一度だけ役に立つ",
+   "status": "verified"
+  }
  ]
 }
