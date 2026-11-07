@@ -50,7 +50,21 @@
   "people_loss_mult_T2": 0.45,
   "suspicion_decay_mult_T3": 2.0,
   "appreciation_income_per_contract": 22,
-  "knowledge_value_per_fact": 0
+  "knowledge_value_per_fact": 0,
+  "comp_mode": 0,
+  "comp_mode_note": "競合の筒抜け(企画書7-6)。0=入れない / 1=片方向(こちらだけ漏れる・D-BOY型) / 2=両方向(互いに漏れる・普通の商会)",
+  "comp_contracts_by_chapter": {"1": 0, "2": 2, "3": 4, "4": 5},
+  "comp_reshuffle_weeks": 4,
+  "comp_legion_weight_exp": 1.0,
+  "comp_leak_gold_per_shared": 25,
+  "comp_mark_susp_per_shared": 0.6,
+  "comp_gain_gold_per_shared": 25,
+  "comp_loyal_devils": [55],
+  "comp_counterintel_devils": [45],
+  "comp_counterintel_mark_mult": 0.3,
+  "comp_visible": 1,
+  "non_transferable_vices": ["B24"],
+  "non_transferable_note": "移せない業(37の代償 B24=移せる先なし・11-07 オーナー裁定で採用)。押し付けを選んでも抱えるしかない"
  },
  "facts": [
   {"id": "F01", "layer": "L1", "need": 2, "pre": [], "text": "業は人でなく品に付く。持ち主が替われば、取り立て先も替わる"},

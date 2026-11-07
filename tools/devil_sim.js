@@ -47,7 +47,12 @@ const CLUES = {}; FACTS.forEach(f => CLUES[f.id] = DEV.filter(d => d.fact === f.
 function chapterOf(w) { let c = 1; for (const k of ["2", "3", "4"]) if (w >= P.chapter_start_week[k]) c = +k; return c; }
 
 const KARMA = ["clean", "hold", "push", "balanced"];
-const PICK = ["big", "low", "cluster", "rand"];
+const COMP = P.comp_mode | 0;   // 0 off / 1 one-way leak (only we leak) / 2 two-way
+// "dodge" = follow leads like cluster, but skip devils the competitor is known to hold (7-6)
+const PICK = COMP ? ["big", "low", "cluster", "rand", "dodge"] : ["big", "low", "cluster", "rand"];
+const NOXFER = new Set(P.non_transferable_vices || []);
+const LOYAL = new Set(P.comp_loyal_devils || []);
+const COUNTER = new Set(P.comp_counterintel_devils || []);
 
 function tiersOf(known) {
   const t = {};
@@ -57,7 +62,8 @@ function tiersOf(known) {
 
 function play(karma, pickRule, seed) {
   R = mulberry(seed);
-  const s = { gold: 0, people: P.people_start, susp: 0, contracts: [], heard: new Set(), known: new Set(), knownWeek: {}, karma: [], stuck: 0, nextgen: 0, lost: null, transfers: 0, holds: 0, offers: 0 };
+  const s = { gold: 0, people: P.people_start, susp: 0, contracts: [], heard: new Set(), known: new Set(), knownWeek: {}, karma: [], stuck: 0, nextgen: 0, lost: null, transfers: 0, holds: 0, offers: 0,
+    comp: new Set(), sharedWeeks: 0, compGold: 0, compSusp: 0 };
   let tier = tiersOf(s.known);
 
   function resolve(week) {
@@ -85,12 +91,13 @@ function play(karma, pickRule, seed) {
     for (const f of FACTS) if (!s.known.has(f.id) && CLUES[f.id].some(n => s.heard.has(n))) walk(f.id, 0);
     return L;
   }
-  const follow = pickRule === "cluster";
+  const follow = pickRule === "cluster" || pickRule === "dodge";
 
   function score(d) {
     if (s.heard.has(d.no) || s.contracts.some(c => c.d.no === d.no)) return -1;
     if (pickRule === "low" && d.legions > P.low_profile_legion_limit) return -1;
-    if (pickRule === "cluster") {
+    if (pickRule === "dodge" && P.comp_visible && s.comp.has(d.no)) return -1;
+    if (pickRule === "cluster" || pickRule === "dodge") {
       const f = FACT[d.fact];
       if (s.known.has(f.id)) return 0;
       return f.pre.every(p => s.known.has(p)) ? 2 : 1;
@@ -144,6 +151,7 @@ function play(karma, pickRule, seed) {
         else mode = R() < P.blind_push_share ? "push" : "hold";
       }
       if (!mode) continue;
+      if (mode === "push" && NOXFER.has(d.vice)) mode = "hold";   // this karma has nowhere to go
       s.gold -= P.cursed_buy_price;
       if (mode === "push") {
         s.gold += P.cursed_sell_value;
@@ -159,6 +167,19 @@ function play(karma, pickRule, seed) {
         else if (tm === "never") s.stuck++;
         else s.karma.push({ due: week + a + Math.floor(R() * (b - a + 1)), cost: P.hold_cost_by_timing[tm] });
         if (ch >= 2 && d.chapter <= ch && R() < P.vice_event_chance_on_hold) offer(d, week);
+      }
+    }
+
+    // competitor house: holds a few devils, weighted toward the big (popular) ones, reshuffled
+    if (COMP && ch >= 2 && (week - P.chapter_start_week["2"]) % P.comp_reshuffle_weeks === 0) {
+      const k = P.comp_contracts_by_chapter[String(ch)];
+      const pool = DEV.filter(d => d.chapter <= ch);
+      s.comp = new Set();
+      while (s.comp.size < k && s.comp.size < pool.length) {
+        const w = pool.map(d => s.comp.has(d.no) ? 0 : Math.pow(d.legions, P.comp_legion_weight_exp));
+        let r = R() * w.reduce((a, b) => a + b, 0), i = 0;
+        while (r > w[i] || w[i] === 0) { r -= w[i]; i++; }
+        s.comp.add(pool[i].no);
       }
     }
 
@@ -183,6 +204,17 @@ function play(karma, pickRule, seed) {
       if (!s.heard.has(c.d.no) && week - c.since >= P.hold_weeks_for_fragment) s.heard.add(c.d.no);
     }
     if (pickRule === "low") s.contracts = s.contracts.filter(c => !s.heard.has(c.d.no));
+
+    // 7-6: a devil we share with the competitor answers whoever asks; the loyal one does not
+    if (COMP) {
+      const shared = s.contracts.filter(c => s.comp.has(c.d.no) && !LOYAL.has(c.d.no)).length;
+      if (shared) {
+        const guard = s.contracts.some(c => COUNTER.has(c.d.no)) ? P.comp_counterintel_mark_mult : 1;
+        const g = -P.comp_leak_gold_per_shared * shared + (COMP === 2 ? P.comp_gain_gold_per_shared * shared : 0);
+        const m = P.comp_mark_susp_per_shared * shared * guard;
+        s.gold += g; s.compGold += g; s.susp += m; s.compSusp += m; s.sharedWeeks += shared;
+      }
+    }
     resolve(week);
 
     s.susp = Math.max(0, s.susp - P.suspicion_decay_per_week * (tier.T3 ? P.suspicion_decay_mult_T3 : 1));
@@ -196,7 +228,8 @@ function play(karma, pickRule, seed) {
   let maxTier = 0; ["T1", "T2", "T3", "T4"].forEach((t, i) => { if (tier[t]) maxTier = i + 1; });
   return { lost: s.lost, gold: finalGold, known: [...s.known].sort(), heard: s.heard.size, tier: maxTier,
     f09: s.knownWeek.F09 !== undefined && s.knownWeek.F09 < P.chapter_start_week["4"],
-    f15: s.knownWeek.F15 !== undefined, transfers: s.transfers };
+    f15: s.knownWeek.F15 !== undefined, transfers: s.transfers,
+    sharedWeeks: s.sharedWeeks, compGold: s.compGold, compSusp: s.compSusp };
 }
 
 function q(a, p) { if (!a.length) return NaN; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * p))]; }
@@ -223,15 +256,21 @@ for (const k of KARMA) for (const pr of PICK) {
     facts: q(res.map(r => r.known.length), 0.5), factsMax: Math.max(...res.map(r => r.known.length)),
     tier: tierDist.map(x => Math.round(100 * x / N)),
     f09: res.filter(r => r.f09).length / N, f15: res.filter(r => r.f15).length / N,
-    routes: sets.size, jac: js / jn });
+    routes: sets.size, jac: js / jn,
+    shared: res.reduce((a, r) => a + r.sharedWeeks, 0) / N, compGold: res.reduce((a, r) => a + r.compGold, 0) / N,
+    compSusp: res.reduce((a, r) => a + r.compSusp, 0) / N });
 }
 
-console.log("games per cell = " + N + ", seed = " + SEED + ", facts total = " + FACTS.length);
+console.log("games per cell = " + N + ", seed = " + SEED + ", facts total = " + FACTS.length + ", comp_mode = " + COMP);
 console.log("karma/pick        win    world  arrest  EV(lost=0)  gold-med  facts-med/max  tier0..4 %         F09<=ch3  F15    routes  jaccard");
 for (const r of rows) {
   console.log((r.karma + "/" + r.pick).padEnd(17) + pct(r.win).padStart(6) + pct(r.world).padStart(8) + pct(r.arrest).padStart(8) +
     r.ev.toFixed(0).padStart(11) + String(Math.round(r.gMed)).padStart(10) + (r.facts + "/" + r.factsMax).padStart(14) +
     ("  " + r.tier.join("/")).padEnd(20) + pct(r.f09).padStart(9) + pct(r.f15).padStart(7) + String(r.routes).padStart(8) + r.jac.toFixed(2).padStart(9));
+}
+if (COMP) {
+  console.log("\ncompetitor (7-6): mean shared devil-weeks / mean gold from leakage / mean suspicion from marks");
+  for (const r of rows) console.log((r.karma + "/" + r.pick).padEnd(17) + r.shared.toFixed(1).padStart(8) + r.compGold.toFixed(0).padStart(9) + r.compSusp.toFixed(1).padStart(8));
 }
 const best = rows.slice().sort((a, b) => b.ev - a.ev);
 console.log("\nbest by EV: " + best.slice(0, 3).map(r => r.karma + "/" + r.pick + " " + r.ev.toFixed(0)).join(" | "));
