@@ -246,6 +246,12 @@
     <div class="sheet" id="offers"></div>
   </section>
 
+  <section>
+    <h2>競り市</h2>
+    <p class="sub">競り場が鑑定済みで出す。訳ありの品も隠さない。札は週の締めに開き、一番高い札が次点 + 5 G で落とす。</p>
+    <div class="sheet" id="lots"></div>
+  </section>
+
   <section id="sec-visitors" hidden>
     <h2>訪ねてきた者</h2>
     <p class="sub" id="visitors-sub">契約すると働き、そのうち何かを漏らす。呼べば嫌疑が上がり、抱えているあいだも少しずつ上がる。</p>
@@ -362,6 +368,22 @@
   var CH2_CURSE_MULT = 1.7;   // 第二章では呪物が出やすくなる(迷宮が深くなり、業も濃くなる)
   var LEAD_BIAS = 0.8;        // 帳面で名指しされた者は、その活動をしたときに来やすい
 
+  /* ========== 競り市(もう一つの仕入れの道) ========== */
+  // 毎週いくつかの品が競りに出る。競り場が鑑定済みで、呪物も「訳あり」と明かして出す。
+  // 安く買う場ではなく、狙った品を取りに行く場。帳面で名指しされた柱の呪物は出やすい。
+  var AUCTION_LOTS = 3, LOT_LEAD_BIAS = 0.5, RESERVE_RATE = 0.25;
+  // 競り相手。値 = 品の値 x 幅(呪物は見かけの値)。0 は札を入れない
+  var RIVALS = [
+    {id:"gin",   n:"銀秤屋",   d:"大通りの競合の商会。何でも買い、訳ありも捌く。", norm:[0.55,0.85], cur:[0.35,0.60], p:0.9},
+    {id:"mira",  n:"灰のミラ", d:"自分で使う武器だけを競る。",                     norm:[0.60,0.95], cur:[0,0],       p:0.8, weapon:true},
+    {id:"nez",   n:"古物商ネズ", d:"安くしか買わない。",                          norm:[0.30,0.50], cur:[0.10,0.25], p:1.0},
+    {id:"dboy",  n:"D-BOY",    d:"訳ありの品ばかり集める。売っているところは見たことがない。", norm:[0,0], cur:[0.45,0.80], p:0.8, notDboy:true}
+  ];
+  var TRIGGER_TEXT = {appraise:"鑑定に出すと来る", market:"市場や競りで品が動くと来る", delve:"深い階の品を買うと来る",
+    info:"占い師の辻に来る", frontline:"前線への徴発に来る", permit:"組合の役員選びに来る", export:"隊商の荷集めに来る",
+    intrigue:"競合の値下げ騒ぎに来る", play:"歌比べに来る", craft:"増築の話に来る"};
+  function itemOfVice(v){ for(var i=0;i<ITEMS.length;i++) if(ITEMS[i].vice === v) return ITEMS[i]; return null; }
+
   var DD = (function(){
     try{ var el = document.getElementById("devils-data"); var t = el && el.textContent; if(t) return JSON.parse(t); }catch(e){}
     return {devils:[], facts:[], vice_timing:{}, tier_rules:{}};
@@ -422,13 +444,14 @@
       offers:[], stock:[], report:null, over:null, seen:{},
       chapter:1, ch2Start:null, interlude:null,
       folk:FOLK_START, susp:0, hist:[], curseLog:{}, pushesThisWeek:0,
-      contracts:[], visitors:[], heard:{}, known:{}, notes:{}, acts:{}, rumor:null, met:[]
+      contracts:[], visitors:[], heard:{}, known:{}, notes:{}, acts:{}, rumor:null, met:[],
+      lots:[], rivals:{}
     };
   }
   // 古いセーブに業と悪魔の側の欄を足す(値は黙って変えない。欄が無いものだけ)
   function upgrade(s){
     var f = fresh(s.diff || "normal");
-    ["chapter","ch2Start","interlude","folk","susp","hist","curseLog","pushesThisWeek","contracts","visitors","heard","known","notes","acts","rumor","met"]
+    ["chapter","ch2Start","interlude","folk","susp","hist","curseLog","pushesThisWeek","contracts","visitors","heard","known","notes","acts","rumor","met","lots","rivals"]
       .forEach(function(k){ if(s[k] === undefined) s[k] = f[k]; });
     return s;
   }
@@ -658,6 +681,61 @@
     S.acts = {};
     S.pushesThisWeek = 0;
     S.rumor = S.chapter >= 2 ? pick(TOWN).id : null;
+    makeLots();
+  }
+
+  /* ---- 競り市 ---- */
+  function rivalsHere(){ return RIVALS.filter(function(r){ return !(r.notDboy && S.diff === "dboy"); }); }
+  function makeLots(){
+    S.lots = [];
+    var fake = {reach:99};
+    var ld = S.chapter >= 2 ? leads() : {};
+    var want = DD.devils.filter(function(d){ return ld[d.no] && d.vice && d.chapter <= S.chapter && itemOfVice(d.vice); });
+    for(var i = 0; i < AUCTION_LOTS; i++){
+      var it = (i === 0 && want.length && Math.random() < LOT_LEAD_BIAS) ? itemOfVice(pick(want).vice) : pickDungeon(fake);
+      S.lots.push({id:uid++, item:it, val:(it.x ? it.look : it.v), bid:null});
+    }
+  }
+  function setBid(lotId, amount){
+    var l = S.lots.find(function(x){ return x.id === lotId; });
+    if(!l) return;
+    l.bid = Math.max(5, Math.round(amount / 5) * 5);
+    S.acts.market = 1;
+    render(); save();
+  }
+  function clearBid(lotId){
+    var l = S.lots.find(function(x){ return x.id === lotId; });
+    if(l){ l.bid = null; render(); save(); }
+  }
+  function rivalLog(id){ if(!S.rivals[id]) S.rivals[id] = {meet:0, beatYou:0, lostToYou:0, last:""}; return S.rivals[id]; }
+  // 週の締めに競りを開く。こちらの札が一番高ければ、次点の札 + 5(最低は値の RESERVE_RATE)で落ちる
+  function resolveAuction(lines, cash){
+    var spent = 0;
+    S.lots.forEach(function(l){
+      var best = null, second = Math.round(l.val * RESERVE_RATE / 5) * 5;
+      rivalsHere().forEach(function(r){
+        if(r.weapon && !WEAPON[l.item.c]) return;
+        if(Math.random() > r.p) return;
+        var band = l.item.x ? r.cur : r.norm;
+        if(!band[1]) return;
+        var b = Math.round(l.val * rnd(band[0], band[1]) / 5) * 5;
+        if(!best || b > best.b){ if(best) second = Math.max(second, best.b); best = {r:r, b:b}; }
+        else second = Math.max(second, b);
+      });
+      var mine = l.bid;
+      if(mine !== null && (!best || mine > best.b)){
+        var price = Math.min(mine, Math.max(second, best ? best.b : 0) + 5);
+        if(cash - spent < price){ lines.push({t:"競り ― 「" + l.item.n + "」は落ちたが払えず、流れた", a:0, s:0}); return; }
+        spent += price;
+        if(best){ var rl = rivalLog(best.r.id); rl.meet++; rl.lostToYou++; rl.last = l.item.n; }
+        S.stock.push({id:uid++, item:l.item, cost:price, unknown:false, hunch:false, shelf:null, revealed:true});
+        lines.push({t:"競り ― 「" + l.item.n + "」を落とした" + (best ? "(次は " + best.r.n + ")" : ""), a:-price, s:-1});
+      } else if(mine !== null){
+        var rb = rivalLog(best.r.id); rb.meet++; rb.beatYou++; rb.last = l.item.n;
+        lines.push({t:"競り ― 「" + l.item.n + "」は " + best.r.n + " が " + g(best.b) + " G で取った", a:0, s:0});
+      }
+    });
+    return spent;
   }
 
   /* ========== 行動 ========== */
@@ -801,6 +879,7 @@
       }
     }
     if(!lines.length) lines.push({t:"店頭 ― 売れず", a:0, s:0});
+    income -= resolveAuction(lines, S.gold + income);
 
     // 抱えた業の取り立て。済めば呪いは抜け、見かけどおりの品になる
     S.stock.forEach(function(st){
@@ -1080,6 +1159,27 @@
       "<br><span style=\"color:var(--muted)\">段が一つ上がるたび、次の段には約1.7倍の学びが要る。効きは鈍っていく。</span>";
   }
 
+  /* ---- 競り市 ---- */
+  function renderLots(){
+    var el = document.getElementById("lots");
+    if(!S.lots.length){ el.innerHTML = '<div class="empty">今週の競りは無い。</div>'; return; }
+    el.innerHTML = S.lots.map(function(l){
+      var chips = l.item.x ? '<span class="chip cursed">訳あり(呪われている)</span>' : '';
+      var max = Math.round(l.val * 1.2 / 5) * 5, def = l.bid !== null ? l.bid : Math.round(l.val * 0.6 / 5) * 5;
+      return '<div class="row"><div class="item-name">' + esc(l.item.n) + chips + '</div>' +
+        '<div class="figs"><div class="fig"><span class="k">' + (l.item.x ? "見かけの値" : "競り場の鑑定") + '</span><span class="v num est">' + g(l.val) + ' G</span></div>' +
+        (l.bid !== null ? '<div class="fig"><span class="k">こちらの札</span><span class="v num ask">' + g(l.bid) + ' G</span></div>' : '') + '</div>' +
+        '<div class="haggle"><div class="haggle-top"><span>札の上限</span><strong class="num" id="lv-' + l.id + '">' + g(def) + ' G</strong></div>' +
+        '<input type="range" id="lr-' + l.id + '" min="5" max="' + max + '" step="5" value="' + def + '" aria-label="札の上限">' +
+        '<div class="acts"><button class="primary" data-act="bid" data-id="' + l.id + '">' + (l.bid !== null ? "札を入れ直す" : "札を入れる") + '</button>' +
+        (l.bid !== null ? '<button class="quiet" data-act="unbid" data-id="' + l.id + '">取り下げる</button>' : '') + '</div></div></div>';
+    }).join("");
+    S.lots.forEach(function(l){
+      var r = document.getElementById("lr-" + l.id);
+      if(r && r.addEventListener) r.addEventListener("input", function(){ document.getElementById("lv-" + l.id).textContent = g(+r.value) + " G"; });
+    });
+  }
+
   /* ---- 第二章: 訪ねてきた者・契約 ---- */
   function renderVisitors(){
     var sec = document.getElementById("sec-visitors");
@@ -1167,7 +1267,13 @@
         var ds = c.delays.length ? c.delays.slice().sort(function(a, b){ return a - b; }).join("・") : "―";
         return '<tr><td>' + esc(k) + '</td><td class="n">' + c.pushed + '</td><td class="n">' + c.held + '</td><td class="n">' + c.burned + '</td><td class="num">' + ds + '</td><td>' + (c.devils.length ? esc(c.devils.join("・")) : "―") + '</td></tr>';
       }).join("") + '</tbody></table></div>' : '<div class="item-note" style="margin-top:10px">呪われた品はまだ扱っていない。</div>';
-    document.getElementById("stats").innerHTML = svg + legend + tbl;
+    var rk = Object.keys(S.rivals);
+    var rv = rk.length ? '<div class="tally-wrap" style="margin-top:14px"><table class="tally"><thead><tr><th>競り相手</th><th>競った</th><th>こちらが取った</th><th>向こうが取った</th><th>最後に競った品</th></tr></thead><tbody>' +
+      rk.map(function(k){
+        var r = S.rivals[k], who = RIVALS.filter(function(x){ return x.id === k; })[0];
+        return '<tr><td>' + esc(who ? who.n : k) + (who ? '<div class="item-note">' + esc(who.d) + '</div>' : '') + '</td><td class="n">' + r.meet + '</td><td class="n">' + r.lostToYou + '</td><td class="n">' + r.beatYou + '</td><td>' + esc(r.last) + '</td></tr>';
+      }).join("") + '</tbody></table></div>' : '';
+    document.getElementById("stats").innerHTML = svg + legend + tbl + rv;
   }
 
   /* ---- 帳面: 聞いた口ぶりを話ごとに束ねる。規則の文は出さない(プレイヤーが書く) ---- */
@@ -1183,7 +1289,15 @@
       if(!groups[fid]){ groups[fid] = []; order.push(fid); }
       groups[fid].push(no);
     });
-    var names = function(nos){ return nos.map(function(no){ return '<b>' + esc(devil(no).name) + '</b>'; }).join("・"); };
+    // 名指しには居所を添える(柱の口ぶりから分かる範囲): どの呪物を追っているか・どんな場に来るか
+    var names = function(nos){ return nos.map(function(no){
+      var d = devil(no), where;
+      if(d.chapter > S.chapter) where = "まだこの町にいない";
+      else if(S.met.indexOf(no) >= 0) where = "呼べる";
+      else if(d.vice){ var it = itemOfVice(d.vice); where = it ? "「" + it.n + "」を追っている" : "まだこの町にいない"; }
+      else where = TRIGGER_TEXT[d.trigger] || "";
+      return '<b>' + esc(d.name) + '</b>' + (where ? '(' + esc(where) + ')' : '');
+    }).join("・"); };
     var unheard = function(fid){ return DD.devils.filter(function(d){ return d.fact === fid && S.heard[d.no] === undefined; }).map(function(d){ return d.no; }); };
     var html = order.map(function(fid, gi){
       var f = fact(fid), known = S.known[fid] !== undefined;
@@ -1234,7 +1348,7 @@
     document.getElementById("foreword-2").hidden = S.chapter < 2;
     document.getElementById("goal-line-2").innerHTML = CH2_WEEKS + "週のうちに " + g(CH2_GOAL) + " G";
 
-    renderOffers(); renderVisitors(); renderTown(); renderStock(); renderReport(); renderStats(); renderNotes(); renderEye();
+    renderOffers(); renderLots(); renderVisitors(); renderTown(); renderStock(); renderReport(); renderStats(); renderNotes(); renderEye();
 
     var hint = document.getElementById("foot-hint");
     var remain = S.chapter >= 2 ? S.ch2Start + CH2_WEEKS - S.week : WEEKS - S.week + 1;
@@ -1352,6 +1466,8 @@
     } else if(act === "dismiss"){ dismiss(+b.dataset.no);
     } else if(act === "cut"){ cut(+b.dataset.no);
     } else if(act === "town"){ goTown();
+    } else if(act === "bid"){ var lr = document.getElementById("lr-" + id); if(lr) setBid(id, +lr.value);
+    } else if(act === "unbid"){ clearBid(id);
     }
   });
   // 帳面の書き込み。打つたびに保存し、描き直さない(入力中のカーソルを壊さない)

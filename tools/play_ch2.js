@@ -3,7 +3,8 @@
 // Companion of tools/sim.js (which stops at the end of chapter 1).
 //   node tools/play_ch2.js prototype/ledger.html <seed> <clean|push|hold|mix> [outSave.json] [games]
 //   games > 0: batch statistics. games omitted: one verbose game (outSave = its final state).
-// Env: OVR="PUSH_FOLK=8,CAP_CH2=3" rewrites constants; STOP_WEEK=n stops a single game early.
+// Env: OVR="PUSH_FOLK=8,CAP_CH2=3" rewrites constants; STOP_WEEK=n stops a single game early;
+//      NOBID=1 never bids at the auction; NOCURSEBID=1 bids on normal lots only; GREEDY=1 bids on every cursed lot.
 "use strict";
 const fs = require("fs");
 const [file, seedArg, mode, out, gamesArg] = process.argv.slice(2);
@@ -17,7 +18,7 @@ const dm = html.match(/<script type="application\/json" id="devils-data">([^<]*)
   src = src.replace(re, "$1" + v);
 });
 src = src.replace("function render(){", "function render(){ if(globalThis.__NORENDER) return;");
-src = src.replace("  start(null);\n})();", "  globalThis.__G = {get S(){return S;}, set S(v){S=v;}, get uid(){return uid;}, fresh:fresh, newWeek:newWeek, buy:buy, appraise:appraise, toShelf:toShelf, toMarket:toMarket, endWeek:endWeek, apprCost:apprCost, holdItem:holdItem, contract:contract, cut:cut, goTown:goTown, discard:discard, tier:tier, tierLv:tierLv, isCursed:isCursed, cap:cap, devil:devil, leads:leads, callable:callable};\n})();");
+src = src.replace("  start(null);\n})();", "  globalThis.__G = {get S(){return S;}, set S(v){S=v;}, get uid(){return uid;}, fresh:fresh, newWeek:newWeek, buy:buy, appraise:appraise, toShelf:toShelf, toMarket:toMarket, endWeek:endWeek, apprCost:apprCost, holdItem:holdItem, contract:contract, cut:cut, goTown:goTown, discard:discard, tier:tier, tierLv:tierLv, isCursed:isCursed, cap:cap, devil:devil, leads:leads, callable:callable, setBid:setBid, itemOfVice:itemOfVice};\n})();");
 if (!src.includes("__G")) throw new Error("hook");
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const dummy = () => ({ style: {}, dataset: {}, textContent: "", innerHTML: "", className: "", hidden: false, addEventListener() {}, remove() {}, appendChild() {}, focus() {}, closest() { return null; } });
@@ -28,6 +29,7 @@ globalThis.__NORENDER = true;
 (0, eval)(src);
 const G = globalThis.__G;
 
+const BID = process.env.NOBID ? 0 : 1;
 function play(seed, verbose) {
   Math.random = mulberry(seed);
   G.S = G.fresh("normal"); G.newWeek();
@@ -42,6 +44,19 @@ function play(seed, verbose) {
       if (o.unknown && !(o.est > o.ask)) continue;
       if (!o.unknown && (o.item.t === 0 || o.item.v * 0.6 < price)) continue;
       G.buy(o.id, price);
+    }
+    // auction: normal lots at 0.75 of value; cursed lots (not for clean) at 0.45, or 0.65 when a named devil follows it
+    if (BID) {
+      const ld = S.chapter >= 2 ? G.leads() : {};
+      const wanted = new Set(Object.keys(ld).map(Number).map(no => G.devil(no)).filter(d => d.vice && G.itemOfVice(d.vice)).map(d => G.itemOfVice(d.vice).n));
+      let cursedBids = 0;
+      const seen = S.hist.length ? S.hist[S.hist.length - 1].obs : 100;
+      for (const l of S.lots) {
+        if (!l.item.x) { if (S.gold > 600) G.setBid(l.id, l.val * 0.75); continue; }
+        if (mode === "clean" || process.env.NOCURSEBID || cursedBids >= 1) continue;
+        // greedy: every cursed lot. careful (default): only a named devil's item, or when the town news looks fine
+        if (process.env.GREEDY || wanted.has(l.item.n) || seen > 70) { G.setBid(l.id, l.val * (wanted.has(l.item.n) ? 0.65 : 0.45)); if (!process.env.GREEDY) cursedBids++; }
+      }
     }
     for (const st of S.stock.slice()) if (!st.revealed) { if (S.gold - G.apprCost(st) >= 75) G.appraise(st.id); else G.toMarket(st.id); }
     for (const st of S.stock.slice()) {
