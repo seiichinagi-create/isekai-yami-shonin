@@ -674,7 +674,8 @@
       contracts:[], visitors:[], heard:{}, known:{}, notes:{}, acts:{}, rumor:null, met:[],
       lots:[], rivals:{},
       tells:drawTells(null), seenLog:[], wary:{}, away:{}, adaptNote:[], townDevil:null,
-      townDone:null, rentCut:0, wide:false, caravan:[], permitBet:false, priceWar:false
+      townDone:null, rentCut:0, wide:false, caravan:[], permitBet:false, priceWar:false,
+      flute:false, fluteBlown:false
     };
   }
   // 古いセーブに業と悪魔の側の欄を足す(値は黙って変えない。欄が無いものだけ)
@@ -682,7 +683,7 @@
     var f = fresh(s.diff || "normal");
     // 町の景色を入れる前のセーブ: その週の話に惹かれる一人をここで決める(S は読み込んだセーブ)
     if(s.townDevil === undefined && s.rumor && s === S) s.townDevil = townDevilFor(s.rumor);
-    ["chapter","ch2Start","interlude","folk","susp","hist","curseLog","pushesThisWeek","contracts","visitors","heard","known","notes","acts","rumor","met","lots","rivals","tells","seenLog","wary","away","adaptNote","townDevil","townDone","rentCut","wide","caravan","permitBet","priceWar"]
+    ["chapter","ch2Start","interlude","folk","susp","hist","curseLog","pushesThisWeek","contracts","visitors","heard","known","notes","acts","rumor","met","lots","rivals","tells","seenLog","wary","away","adaptNote","townDevil","townDone","rentCut","wide","caravan","permitBet","priceWar","flute","fluteBlown"]
       .forEach(function(k){ if(s[k] === undefined) s[k] = f[k]; });
     return s;
   }
@@ -700,7 +701,8 @@
   function knownCount(layer){ var n = 0; for(var k in S.known){ var f = fact(k); if(f && f.layer === layer) n++; } return n; }
   function tier(t){ var r = DD.tier_rules[t]; return !!(r && knownCount(r.layer) >= r.facts); }
   function tierLv(){ var L = 0; ["T1","T2","T3","T4"].forEach(function(t,i){ if(tier(t)) L = i + 1; }); return L; }
-  function cap(){ return S.chapter >= 2 ? CAP_CH2 : 0; }
+  // ソロモンの笛を持っていれば、雇える数に枠は無い(嫌疑はそのまま付く)
+  function cap(){ return S.chapter >= 2 ? (S.flute ? Infinity : CAP_CH2) : 0; }
   // 帳場で見える街の様子: GAUGE_LAG 週前の値にぶれが乗ったもの。T2 からは今の値
   function folkSeen(){
     if(tier("T2")) return S.folk;
@@ -817,6 +819,20 @@
     },
     craft: function(){ S.wide = true; return "増築を頼んだ。間口が広がり、通りから店の中がよく見える。"; }
   };
+  /* ---- ソロモンの笛(本当のチート。普通に遊んでいても手に入らない) ---- */
+  // D-BOY 編をクリアすると、次からのニューゲームで最初から持っている(2026-11-08 オーナー裁定)。
+  // 解放はセーブとは別の場所に残す(店を作り直しても消えない)。吹けるのは第二章から
+  var UNLOCK_KEY = "ledger.unlock.v1";
+  function unlocks(){ try{ return JSON.parse(localStorage.getItem(UNLOCK_KEY) || "{}") || {}; }catch(e){ return {}; } }
+  function unlock(k){ try{ var u = unlocks(); u[k] = 1; localStorage.setItem(UNLOCK_KEY, JSON.stringify(u)); }catch(e){} }
+  // 吹くと、72 柱すべてが「呼べる者」に並ぶ(章を問わない)
+  function blowFlute(){
+    if(!S.flute || S.fluteBlown || S.chapter < 2) return;
+    S.fluteBlown = true;
+    DD.devils.forEach(function(d){ if(S.met.indexOf(d.no) < 0) S.met.push(d.no); });
+    note("笛を吹いた。72 柱すべてが、呼べる者に並んだ。");
+    render(); save();
+  }
   function goTown(arg){
     if(!S.rumor || S.acts[S.rumor]) return;
     var t = townOf(S.rumor);
@@ -1267,6 +1283,11 @@
         : {win:false, why:"第二章の期日が来た。" + g(S.goal) + " G に届かなかった。"};
     }
     else { newWeek(); }
+    if(S.over && S.over.win && S.diff === "dboy" && !unlocks().flute){
+      unlock("flute");
+      S.over.why += " D-BOY は、帳場の引き出しに笛を一本残していった。次の店で見つかるだろう。";
+    }
+    if(S.over && S.flute && !S.over.flute){ S.over.flute = true; S.over.why += "(笛の周)"; }
 
     render(); save();
     window.scrollTo({top:0, behavior:"smooth"});
@@ -1516,7 +1537,11 @@
         '<button class="quiet" data-act="dismiss" data-no="' + d.no + '">帰す</button>' +
         (full ? '<span class="odds">枠がいっぱい。下で誰かとの契約を切れば空く</span>' : '') + '</div></div>';
     });
-    var cs = '<div class="row"><div class="devil-meta">契約中 ' + S.contracts.length + ' / ' + cap() + '</div>' +
+    var fl = S.flute ? '<div class="row"><div class="devil-name">ソロモンの笛 <span class="devil-meta">柱たちを縛った者の笛</span></div>' +
+      '<div class="devil-meta">持っているあいだ、雇える数に枠が無い。呼ぶたび・抱えているあいだの嫌疑は、そのまま付く。</div>' +
+      '<div class="acts">' + (S.fluteBlown ? '<span class="odds">吹いた。72 柱すべてが、呼べる者に並んでいる。</span>'
+        : '<button class="primary" data-act="flute">笛を吹く</button><span class="odds">一度だけ。会っていない柱も、章を問わず呼べるようになる。</span>') + '</div></div>' : '';
+    var cs = '<div class="row"><div class="devil-meta">契約中 ' + S.contracts.length + ' / ' + (S.flute ? "枠なし(笛)" : cap()) + '</div>' +
       (S.contracts.length ? S.contracts.map(function(c){
         var d = devil(c.no);
         return '<div style="display:flex;align-items:baseline;gap:10px;margin-top:8px;flex-wrap:wrap">' +
@@ -1534,7 +1559,7 @@
           '<span class="devil-meta">' + esc(d.rank) + ' ・ 軍団 ' + d.legions + (ld[no] ? ' ・ <b style="color:var(--brass)">帳面で名指しされている</b>' : '') + '</span>' +
           '<button style="margin-left:auto" data-act="contract" data-no="' + no + '"' + (full2 ? ' disabled' : '') + '>呼んで契約する(嫌疑 +' + (d.legions / 10 * SUMMON_SUSP_PER10).toFixed(1) + ')</button></div>';
       }).join("") + '</div>' : '';
-    el.innerHTML = (rows.length ? rows.join("") : '<div class="empty">今は誰も来ていない。呪われた品を扱ったり、町に顔を出したりすると、見に来る者がいる。</div>') + cs + cl;
+    el.innerHTML = fl + (rows.length ? rows.join("") : '<div class="empty">今は誰も来ていない。呪われた品を扱ったり、町に顔を出したりすると、見に来る者がいる。</div>') + cs + cl;
   }
 
   function renderTown(){
@@ -1775,7 +1800,9 @@
       var b = ev.target.closest("button[data-diff]");
       if(!b) return;
       d.remove();
-      S = fresh(b.dataset.diff); newWeek(); render(); save();
+      S = fresh(b.dataset.diff); newWeek();
+      if(unlocks().flute){ S.flute = true; note("帳場の引き出しに、笛が一本入っていた。ソロモンの笛。前の店の誰かが残していったらしい。"); }
+      render(); save();
       window.scrollTo({top:0});
     });
   }
@@ -1829,6 +1856,7 @@
     } else if(act === "contract"){ contract(+b.dataset.no);
     } else if(act === "dismiss"){ dismiss(+b.dataset.no);
     } else if(act === "cut"){ cut(+b.dataset.no);
+    } else if(act === "flute"){ blowFlute();
     } else if(act === "town"){ var cp = document.getElementById("caravan-pick"); goTown(cp ? +cp.value : undefined);
     } else if(act === "bid"){ var lr = document.getElementById("lr-" + id); if(lr) setBid(id, +lr.value);
     } else if(act === "unbid"){ clearBid(id);
