@@ -824,6 +824,8 @@
   // 解放はセーブとは別の場所に残す(店を作り直しても消えない)。吹けるのは第二章から
   var UNLOCK_KEY = "ledger.unlock.v1";
   var FLUTE_REPEL_TO = 60;   // 査察を弾き返したあとの嫌疑
+  var FLUTE_EXPEL = 3;       // 査察をこの回数弾き返すと、世界から弾かれる(笛の周の終わり方)
+  var EXPEL_WHY = "訪ねてくる柱がいなくなった。帳簿を開くと、あなたの名の行だけが、最初から無かったように消えていた。誰も勝てない店は、この世界に置いておけないらしい。";
   function unlocks(){ try{ return JSON.parse(localStorage.getItem(UNLOCK_KEY) || "{}") || {}; }catch(e){ return {}; } }
   function unlock(k){ try{ var u = unlocks(); u[k] = 1; localStorage.setItem(UNLOCK_KEY, JSON.stringify(u)); }catch(e){} }
   // 吹くと、72 柱すべてが「呼べる者」に並ぶ(章を問わない)
@@ -1296,6 +1298,10 @@
     if(S.over && S.over.win && S.diff === "dboy" && !unlocks().flute){
       unlock("flute");
       S.over.why += " D-BOY は、帳場の引き出しに笛を一本残していった。次の店で見つかるだろう。";
+    }
+    // 笛の周の終わり: 無敵になった店は、最後は世界から弾かれる(期日まで持っても、査察を弾き返し続けても)
+    if(S.flute && !(S.over && S.over.flute) && ((S.over && S.over.win) || (S.repels || 0) >= FLUTE_EXPEL)){
+      S.over = {win:false, expelled:true, flute:true, why:EXPEL_WHY};
     }
     if(S.over && S.flute && !S.over.flute){ S.over.flute = true; S.over.why += "(笛の周)"; }
 
@@ -1777,7 +1783,7 @@
       ? '<p>街の様子 ' + Math.round(S.folk) + ' ・ 嫌疑 ' + Math.round(S.susp) + ' ・ 形になった話 ' + Object.keys(S.known).length + ' ・ 会った柱 ' + S.met.length + '</p>'
       : '';
     d.innerHTML = '<div class="over-box">' +
-      '<h3>' + (S.over.win ? "帳尻が合った" : "店じまい") + '</h3>' +
+      '<h3>' + (S.over.expelled ? "世界から弾かれた" : S.over.win ? "帳尻が合った" : "店じまい") + '</h3>' +
       '<p>' + esc(S.over.why) + '</p>' +
       '<div class="big num">' + g(S.gold) + ' G</div>' +
       '<p>第' + (S.chapter >= 2 ? S.week - 1 : Math.min(S.week, WEEKS)) + '週まで。目利き Lv ' + lv() + '。</p>' + extra +
