@@ -5,7 +5,8 @@
 //   games > 0: batch statistics. games omitted: one verbose game (outSave = its final state).
 // Env: OVR="PUSH_FOLK=8,CAP_CH2=3" rewrites constants; STOP_WEEK=n stops a single game early;
 //      READ=1 (clean/hold) reads the tells from its own ledger and refuses offers that look cursed;
-//      NOBID=1 never bids at the auction; NOCURSEBID=1 bids on normal lots only; GREEDY=1 bids on every cursed lot.
+//      NOBID=1 never bids at the auction; NOCURSEBID=1 bids on normal lots only; GREEDY=1 bids on every cursed lot;
+//      NOTOWN=1 never joins a town event.
 "use strict";
 const fs = require("fs");
 const [file, seedArg, mode, out, gamesArg] = process.argv.slice(2);
@@ -86,10 +87,18 @@ function play(seed, verbose) {
         if (m === "push") G.toShelf(st.id, Math.round(st.item.look * 0.8));
         else if (m === "hold") G.holdItem(st.id);
         else G.discard(st.id);
-      } else G.toShelf(st.id, Math.round((st.item.x ? st.item.look : st.item.v) * 0.8));
+      } else G.toShelf(st.id, Math.round((st.item.x ? st.item.look : st.item.v) * 0.8 * (S.wide ? 1.2 : 1)));
     }
     if (S.chapter >= 2) {
-      if (S.rumor && !S.acts[S.rumor] && S.gold > 200) G.goTown();
+      // town: each event has its own price. NOTOWN=1 never goes; otherwise a plain policy per event
+      if (S.rumor && !S.acts[S.rumor] && !process.env.NOTOWN && (!process.env.TOWN_ONLY || process.env.TOWN_ONLY === S.rumor)) {
+        const r = S.rumor, gold = S.gold;
+        if (r === "export") {
+          const ok = S.stock.filter(st => st.revealed && !G.isCursed(st) && !st.hold).sort((x, y) => (y.item.v || 0) - (x.item.v || 0));
+          if (ok.length) G.goTown(ok[0].id);
+        } else if ((r === "info" && gold > 300) || (r === "frontline" && gold > 700) || (r === "permit" && gold > 900) ||
+                   r === "intrigue" || (r === "play" && gold > 200) || (r === "craft" && gold > 1300)) G.goTown();
+      }
       const ld = G.leads();
       for (const v of S.visitors.slice().sort((a, b) => (ld[b.no] ? 1 : 0) - (ld[a.no] ? 1 : 0))) {
         if (S.contracts.length >= G.cap()) { const done = S.contracts.find(c => S.heard[c.no] !== undefined); if (done) G.cut(done.no); }

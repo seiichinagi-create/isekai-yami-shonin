@@ -365,7 +365,7 @@
   var GAUGE_LAG = 6, GAUGE_NOISE = 20;         // 帳場の統計で見える街の様子の遅れとぶれ(T2 で消える)
   var CH2_WEEKS = 12, CH2_GOAL = 4000, CAP_CH2 = 2;
   var SUMMON_SUSP_PER10 = 1.0, UPKEEP_SUSP_PER100 = 0.6, FRAGMENT_WEEKS = 0;   // 契約した週の締めに口を滑らせる(抽象模型は 1。試作は章が短い)
-  var VICE_EVENT_SELL = 0.8, VICE_EVENT_HOLD = 0.6, TRADE_EVENT = 0.7, TOWN_FEE = 20;
+  var VICE_EVENT_SELL = 0.8, VICE_EVENT_HOLD = 0.6, TRADE_EVENT = 0.7;
   var T1_HOLD_MULT = 0.5, T2_FOLK_MULT = 0.45, T3_DECAY_MULT = 2, T4_INCOME = 40;
   var CH2_CURSE_MULT = 1.7;   // 第二章では呪物が出やすくなる(迷宮が深くなり、業も濃くなる)
   var LEAD_BIAS = 0.8;        // 帳面で名指しされた者は、その活動をしたときに来やすい
@@ -415,15 +415,26 @@
   function viceDevil(v){ for(var i=0;i<DD.devils.length;i++) if(DD.devils[i].vice === v) return DD.devils[i]; return null; }
   function fact(id){ for(var i=0;i<DD.facts.length;i++) if(DD.facts[i].id === id) return DD.facts[i]; return null; }
   // 町の動き(試作に店の活動がまだ無いもの)。顔を出すと、その活動に惹かれる柱が来うる
+  // cost=払う金 / btn=ボタン / d=何が起きるか(店の側の話。裏の規則ではない)
   var TOWN = [
-    {id:"info",      n:"占い師の辻に人だかりができている"},
-    {id:"frontline", n:"前線への徴発の触れが回った"},
-    {id:"permit",    n:"組合の役員選びが近い"},
-    {id:"export",    n:"隣国行きの隊商が荷を集めている"},
-    {id:"intrigue",  n:"競合の店が値下げの札を出した"},
-    {id:"play",      n:"広場で歌比べがある"},
-    {id:"craft",     n:"大工が店の増築を持ちかけてきた"}
+    {id:"info",      n:"占い師の辻に人だかりができている", cost:40,  btn:"占ってもらう",
+     d:"持ち込みについて一言もらえる。当たるとは限らない。"},
+    {id:"frontline", n:"前線への徴発の触れが回った",       cost:150, btn:"物資を出す",
+     d:"店の名で前線へ物資が届く。前線は少し持ち直す。"},
+    {id:"permit",    n:"組合の役員選びが近い",             cost:250, btn:"一人を推す",
+     d:"推した者が通れば、家賃が下がり、組合の目もゆるむ。落ちることもある。結果は週の締めに。"},
+    {id:"export",    n:"隣国行きの隊商が荷を集めている",   cost:0,   btn:"荷を預ける",
+     d:"品を一つ預けると、2〜3週後に相場より高い代金が届く。隊商が戻らないこともある。呪われた品は積まない。"},
+    {id:"intrigue",  n:"競合の店が値下げの札を出した",     cost:0,   btn:"値下げで受けて立つ",
+     d:"今週は店頭を2割引で売る。よく売れるが、儲けは薄い。銀秤屋は騒ぎにかかりきりで、競りに来ない。"},
+    {id:"play",      n:"広場で歌比べがある",               cost:40,  btn:"飲みに出る",
+     d:"冒険者の誰かと飲み明かす。疎遠な者ほど効く。"},
+    {id:"craft",     n:"大工が店の増築を持ちかけてきた",   cost:400, btn:"増築を頼む",
+     d:"間口が広がり、店頭の品がずっと高めの値でも売れるようになる。一度きり。"}
   ];
+  var INFO_TRUE = 0.7, FRONT_FOLK = 6, PERMIT_WIN = 0.6, PERMIT_RENT = 15, PERMIT_SUSP = 8,
+      CARAVAN_OK = 0.85, CARAVAN_MULT = 1.5, PRICE_WAR = 0.8, PLAY_REL = 1.5, WIDE_MULT = 1.2;
+  function townOf(id){ return TOWN.filter(function(x){ return x.id === id; })[0]; }
 
   /* ---- 町の景色(絵)。そこに惹かれてきた柱がいれば、その姿が紛れ込む ---- */
   // 色は画面の色(明暗どちらでも読める)。悪魔の姿だけ --danger の差し色を持つ
@@ -662,7 +673,8 @@
       folk:FOLK_START, susp:0, hist:[], curseLog:{}, pushesThisWeek:0,
       contracts:[], visitors:[], heard:{}, known:{}, notes:{}, acts:{}, rumor:null, met:[],
       lots:[], rivals:{},
-      tells:drawTells(null), seenLog:[], wary:{}, away:{}, adaptNote:[], townDevil:null
+      tells:drawTells(null), seenLog:[], wary:{}, away:{}, adaptNote:[], townDevil:null,
+      townDone:null, rentCut:0, wide:false, caravan:[], permitBet:false, priceWar:false
     };
   }
   // 古いセーブに業と悪魔の側の欄を足す(値は黙って変えない。欄が無いものだけ)
@@ -670,7 +682,7 @@
     var f = fresh(s.diff || "normal");
     // 町の景色を入れる前のセーブ: その週の話に惹かれる一人をここで決める(S は読み込んだセーブ)
     if(s.townDevil === undefined && s.rumor && s === S) s.townDevil = townDevilFor(s.rumor);
-    ["chapter","ch2Start","interlude","folk","susp","hist","curseLog","pushesThisWeek","contracts","visitors","heard","known","notes","acts","rumor","met","lots","rivals","tells","seenLog","wary","away","adaptNote","townDevil"]
+    ["chapter","ch2Start","interlude","folk","susp","hist","curseLog","pushesThisWeek","contracts","visitors","heard","known","notes","acts","rumor","met","lots","rivals","tells","seenLog","wary","away","adaptNote","townDevil","townDone","rentCut","wide","caravan","permitBet","priceWar"]
       .forEach(function(k){ if(s[k] === undefined) s[k] = f[k]; });
     return s;
   }
@@ -773,12 +785,48 @@
     note(devil(no).name + "との契約を切った。" + (S.heard[no] !== undefined ? "聞いた話は帳面に残る。" : ""));
     render(); save();
   }
-  function goTown(){
+  // 町の話に乗る。出来事ごとに払うものと起きることが違う。arg は「荷を預ける」品の id
+  function caravanable(st){ return st.revealed && !isCursed(st) && !st.hold; }
+  var TOWN_DO = {
+    info: function(){
+      var k = Math.floor(Math.random() * 3), v, q;
+      if(k === 0){ v = Math.random() < INFO_TRUE ? S.tells.wrap : pick(WRAPS.filter(function(x){ return x !== S.tells.wrap; })); q = v + "で来る品には気をつけな"; }
+      else if(k === 1){ v = Math.random() < INFO_TRUE ? S.tells.manner : pick(MANNERS.filter(function(x){ return x !== S.tells.manner; })); q = v + "客には気をつけな"; }
+      else { v = Math.random() < INFO_TRUE ? S.tells.carrier : pick(CARRIERS.filter(function(x){ return x !== S.tells.carrier; })); q = person(v).n + "の持ち込みには気をつけな"; }
+      return "占い師が言った ― 「" + q + "」";
+    },
+    frontline: function(){
+      S.folk = Math.min(FOLK_START, S.folk + FRONT_FOLK);
+      return "物資を出した。店の名で前線へ届く。";
+    },
+    permit: function(){ S.permitBet = true; return "役員選びで一人を推した。結果は週の締めに分かる。"; },
+    export: function(id){
+      var i = S.stock.findIndex(function(x){ return x.id === id; });
+      if(i < 0) return null;
+      var st = S.stock[i];
+      if(!caravanable(st)){ note("呪われた品は、隊商が積まない。"); return null; }
+      S.stock.splice(i, 1);
+      S.caravan.push({n:st.item.n, val:valOf(st), due:S.week + 2 + (Math.random() < 0.5 ? 1 : 0), ok:Math.random() < CARAVAN_OK});
+      return "「" + st.item.n + "」を隊商に預けた。代金は2〜3週後。";
+    },
+    intrigue: function(){ S.priceWar = true; return "値下げで受けて立った。今週の店頭は2割引。"; },
+    play: function(){
+      var low = S.people.slice().sort(function(a, b){ return a.rel - b.rel; })[0];
+      low.rel += PLAY_REL;
+      return "歌比べのあと、" + person(low.id).n + "と飲み明かした。";
+    },
+    craft: function(){ S.wide = true; return "増築を頼んだ。間口が広がり、通りから店の中がよく見える。"; }
+  };
+  function goTown(arg){
     if(!S.rumor || S.acts[S.rumor]) return;
-    if(S.gold < TOWN_FEE){ note("顔を出す金も無い。"); render(); return; }
-    S.gold -= TOWN_FEE;
+    var t = townOf(S.rumor);
+    if(S.gold < t.cost){ note("手元の金が足りない(" + g(t.cost) + " G)。"); render(); return; }
+    var done = TOWN_DO[t.id](arg);
+    if(!done){ render(); return; }
+    S.gold -= t.cost;
     S.acts[S.rumor] = 1;
-    note("顔を出した(" + TOWN_FEE + " G)。");
+    S.townDone = done;
+    note(done + (t.cost ? "(" + g(t.cost) + " G)" : ""));
     render(); save();
   }
   // 帳面で名指しされている者(まだ聞いていない話の続き・その先の話を知る者)
@@ -912,7 +960,8 @@
     if(!S.offers.length) S.offers.push(makeOffer("kai"));
     S.acts = {};
     S.pushesThisWeek = 0;
-    S.rumor = S.chapter >= 2 ? pick(TOWN).id : null;
+    S.townDone = null; S.priceWar = false;
+    S.rumor = S.chapter >= 2 ? pick(TOWN.filter(function(t){ return !(t.id === "craft" && S.wide); })).id : null;
     S.townDevil = S.rumor ? townDevilFor(S.rumor) : null;
     makeLots();
   }
@@ -944,10 +993,12 @@
   // 週の締めに競りを開く。こちらの札が一番高ければ、次点の札 + 5(最低は値の RESERVE_RATE)で落ちる
   function resolveAuction(lines, cash){
     var spent = 0;
+    if(S.priceWar && S.lots.length) lines.push({t:"競り ― 銀秤屋は値下げ騒ぎで来なかった", a:0, s:0});
     S.lots.forEach(function(l){
       var best = null, second = Math.round(l.val * RESERVE_RATE / 5) * 5;
       rivalsHere().forEach(function(r){
         if(r.weapon && !WEAPON[l.item.c]) return;
+        if(S.priceWar && r.id === "gin") return;   // 値下げ騒ぎにかかりきり
         if(Math.random() > r.p) return;
         var band = l.item.x ? r.cur : r.norm;
         if(!band[1]) return;
@@ -1103,6 +1154,7 @@
   }
 
   /* ========== 週の締め ========== */
+  function rent(){ return Math.max(10, RENT - (S.rentCut || 0)); }
   function sellChance(price, val){
     var ratio = price / Math.max(1, val);
     return Math.min(0.85, Math.max(0.02, 0.85 * Math.pow(0.5, Math.max(0, ratio - 0.8) * 4)));
@@ -1115,10 +1167,11 @@
     for(var i = S.stock.length - 1; i >= 0; i--){
       var st = S.stock[i];
       if(st.shelf == null) continue;
-      if(Math.random() < sellChance(st.shelf, valOf(st))){
-        income += st.shelf;
+      var asked = S.priceWar ? Math.max(1, Math.round(st.shelf * PRICE_WAR)) : st.shelf;
+      if(Math.random() < sellChance(asked, valOf(st) * (S.wide ? WIDE_MULT : 1))){
+        income += asked;
         var cur = isCursed(st);
-        lines.push({t:"店頭 ― " + st.item.n + (cur ? "(呪いを伏せて)" : ""), a:st.shelf, s:1});
+        lines.push({t:"店頭 ― " + st.item.n + (cur ? "(呪いを伏せて)" : "") + (S.priceWar ? "(2割引)" : ""), a:asked, s:1});
         if(cur) pushOut(st, lines);
         S.acts.market = 1;
         circulate(st.item);
@@ -1135,7 +1188,7 @@
       if(!st.hold || st.hold.due === null || st.hold.due > S.week) return;
       var c = Math.round(st.hold.cost * (tier("T1") ? T1_HOLD_MULT : 1));
       // 手元の金で払えない分は、品そのものから取られる(取り立てで店は潰れない)
-      var cash = Math.min(c, Math.max(0, S.gold + income - RENT - WAGE));
+      var cash = Math.min(c, Math.max(0, S.gold + income - rent() - WAGE));
       var fromItem = c - cash;
       income -= cash;
       if(fromItem > 0) st.cut = (st.cut || 0) + fromItem;
@@ -1150,9 +1203,22 @@
       lines.push({t:"柱たちとの賭けの話", a:ap, s:1});
     }
 
-    lines.push({t:"家賃", a:-RENT, s:-1});
+    S.caravan = S.caravan.filter(function(c){
+      if(c.due > S.week) return true;
+      if(c.ok){ var pay = Math.round(c.val * CARAVAN_MULT); income += pay; lines.push({t:"隊商 ― 「" + c.n + "」の代金が届いた", a:pay, s:1}); }
+      else lines.push({t:"隊商 ― 「" + c.n + "」を積んだ隊商が戻らない", a:0, s:-1});
+      return false;
+    });
+    if(S.permitBet){
+      S.permitBet = false;
+      if(Math.random() < PERMIT_WIN){
+        S.rentCut += PERMIT_RENT; S.susp = Math.max(0, S.susp - PERMIT_SUSP);
+        lines.push({t:"組合 ― 推した者が通った(家賃が下がり、組合の目がゆるむ)", a:0, s:1});
+      } else lines.push({t:"組合 ― 推した者は落ちた", a:0, s:-1});
+    }
+    lines.push({t:"家賃", a:-rent(), s:-1});
     lines.push({t:"店番の賃金", a:-WAGE, s:-1});
-    S.gold += income - RENT - WAGE;
+    S.gold += income - rent() - WAGE;
 
     // 柱: 抱えているあいだの嫌疑・口を滑らせる・活動に惹かれて来る者
     if(S.chapter >= 2){
@@ -1184,7 +1250,7 @@
     S.hist.push({w:S.week, folk:S.folk, obs:Math.max(0, Math.min(FOLK_START, past + GAUGE_NOISE * (2 * Math.random() - 1))),
       susp:S.susp, pushes:S.pushesThisWeek});
 
-    S.report = {week:S.week, lines:lines, net:income - RENT - WAGE};
+    S.report = {week:S.week, lines:lines, net:income - rent() - WAGE};
     S.week += 1;
     S.estOff = pick([-1, 0, 0, 1]);
     S.visitors = S.visitors.filter(function(v){ return v.until >= S.week; });
@@ -1482,8 +1548,27 @@
     var svg = art ? '<svg class="scene" viewBox="0 0 640 230" role="img" aria-label="' + esc(t.n + (td && td.sign ? "。" + td.sign : "")) + '">' + art + '</svg>' : '';
     document.getElementById("town").innerHTML = svg + '<div class="row"><div class="item-name" style="font-size:15px">' + esc(t.n) + '</div>' +
       (td && td.sign ? '<div class="scene-cap mincho">' + esc(td.sign) + '。</div>' : '') +
-      '<div class="acts">' + (S.acts[S.rumor] ? '<span class="odds">顔を出した。</span>'
-        : '<button data-act="town">顔を出す(' + TOWN_FEE + ' G)</button>') + '</div></div>';
+      '<div class="item-note">' + esc(t.d) + '</div>' + townActs(t) + '</div>' + townStanding();
+  }
+  function townActs(t){
+    if(S.acts[S.rumor]) return '<div class="scene-cap"><b>' + esc(S.townDone || "顔を出した。") + '</b></div>';
+    var price = t.cost ? '(' + g(t.cost) + ' G)' : '';
+    if(t.id === "export"){
+      var ok = S.stock.filter(caravanable);
+      if(!ok.length) return '<div class="acts"><span class="odds">預けられる品が無い(鑑定済みで、呪われていない品)。</span></div>';
+      return '<div class="acts"><select id="caravan-pick" aria-label="預ける品">' + ok.map(function(st){
+        return '<option value="' + st.id + '">' + esc(st.item.n) + '(相場 ' + g(valOf(st)) + ' G)</option>'; }).join('') +
+        '</select><button data-act="town">' + esc(t.btn) + '</button></div>';
+    }
+    return '<div class="acts"><button data-act="town"' + (S.gold < t.cost ? ' disabled' : '') + '>' + esc(t.btn) + price + '</button></div>';
+  }
+  // 町とのつながりで続いているもの(預けた荷・家賃・間口)
+  function townStanding(){
+    var a = [];
+    S.caravan.forEach(function(c){ a.push("隊商に預けた「" + c.n + "」(第" + c.due + "週ごろ戻る)"); });
+    if(S.rentCut) a.push("家賃 " + g(rent()) + " G(組合の役員とのつながり)");
+    if(S.wide) a.push("増築した間口");
+    return a.length ? '<div class="row"><div class="devil-meta">町とのつながり</div>' + a.map(function(x){ return '<div class="item-note">' + esc(x) + '</div>'; }).join('') + '</div>' : '';
   }
 
   /* ---- 統計: 帳場の記録から数えて図にしたもの(裏の規則は使わない) ---- */
@@ -1744,7 +1829,7 @@
     } else if(act === "contract"){ contract(+b.dataset.no);
     } else if(act === "dismiss"){ dismiss(+b.dataset.no);
     } else if(act === "cut"){ cut(+b.dataset.no);
-    } else if(act === "town"){ goTown();
+    } else if(act === "town"){ var cp = document.getElementById("caravan-pick"); goTown(cp ? +cp.value : undefined);
     } else if(act === "bid"){ var lr = document.getElementById("lr-" + id); if(lr) setBid(id, +lr.value);
     } else if(act === "unbid"){ clearBid(id);
     }
