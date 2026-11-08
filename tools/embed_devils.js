@@ -13,7 +13,7 @@ const page = path.join(root, "prototype", "ledger.html");
 
 const data = {
   devils: src.devils.map(d => ({ no: d.no, name: d.name, en: d.en, rank: d.rank, legions: d.legions,
-    office: d.office, vice: d.vice, chapter: d.chapter, trigger: d.trigger, event: d.event, fact: d.fact, leak: d.leak })),
+    office: d.office, vice: d.vice, chapter: d.chapter, trigger: d.trigger, event: d.event, sign: d.sign, fact: d.fact, leak: d.leak })),
   facts: src.facts.map(f => ({ id: f.id, layer: f.layer, need: f.need, pre: f.pre })),
   vice_timing: src.params.vice_timing,
   tier_rules: Object.fromEntries(Object.entries(src.params.tier_rules).map(([k, v]) => [k, { layer: v.layer, facts: v.facts }]))
