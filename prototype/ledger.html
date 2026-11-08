@@ -675,7 +675,7 @@
       lots:[], rivals:{},
       tells:drawTells(null), seenLog:[], wary:{}, away:{}, adaptNote:[], townDevil:null,
       townDone:null, rentCut:0, wide:false, caravan:[], permitBet:false, priceWar:false,
-      flute:false, fluteBlown:false
+      flute:false, fluteBlown:false, repels:0
     };
   }
   // 古いセーブに業と悪魔の側の欄を足す(値は黙って変えない。欄が無いものだけ)
@@ -683,7 +683,7 @@
     var f = fresh(s.diff || "normal");
     // 町の景色を入れる前のセーブ: その週の話に惹かれる一人をここで決める(S は読み込んだセーブ)
     if(s.townDevil === undefined && s.rumor && s === S) s.townDevil = townDevilFor(s.rumor);
-    ["chapter","ch2Start","interlude","folk","susp","hist","curseLog","pushesThisWeek","contracts","visitors","heard","known","notes","acts","rumor","met","lots","rivals","tells","seenLog","wary","away","adaptNote","townDevil","townDone","rentCut","wide","caravan","permitBet","priceWar","flute","fluteBlown"]
+    ["chapter","ch2Start","interlude","folk","susp","hist","curseLog","pushesThisWeek","contracts","visitors","heard","known","notes","acts","rumor","met","lots","rivals","tells","seenLog","wary","away","adaptNote","townDevil","townDone","rentCut","wide","caravan","permitBet","priceWar","flute","fluteBlown","repels"]
       .forEach(function(k){ if(s[k] === undefined) s[k] = f[k]; });
     return s;
   }
@@ -823,6 +823,7 @@
   // D-BOY 編をクリアすると、次からのニューゲームで最初から持っている(2026-11-08 オーナー裁定)。
   // 解放はセーブとは別の場所に残す(店を作り直しても消えない)。吹けるのは第二章から
   var UNLOCK_KEY = "ledger.unlock.v1";
+  var FLUTE_REPEL_TO = 60;   // 査察を弾き返したあとの嫌疑
   function unlocks(){ try{ return JSON.parse(localStorage.getItem(UNLOCK_KEY) || "{}") || {}; }catch(e){ return {}; } }
   function unlock(k){ try{ var u = unlocks(); u[k] = 1; localStorage.setItem(UNLOCK_KEY, JSON.stringify(u)); }catch(e){} }
   // 吹くと、72 柱すべてが「呼べる者」に並ぶ(章を問わない)
@@ -1271,6 +1272,15 @@
     S.estOff = pick([-1, 0, 0, 1]);
     S.visitors = S.visitors.filter(function(v){ return v.until >= S.week; });
 
+    // ソロモンの笛: 嫌疑は付くが、査察は雇った柱が弾き返す。いちばん大きな軍団の柱が、その代わりに去る(聞いた話は残る)
+    if(S.flute && S.susp >= SUSP_LIMIT && S.contracts.length){
+      var big = S.contracts.slice().sort(function(a, b){ return devil(b.no).legions - devil(a.no).legions; })[0];
+      S.contracts = S.contracts.filter(function(c){ return c.no !== big.no; });
+      S.susp = FLUTE_REPEL_TO;
+      S.repels = (S.repels || 0) + 1;
+      lines.push({t:"査察 ― 白い者たちが来たが、" + devil(big.no).name + "が軍団ごと弾き返して去った", a:0, s:-1});
+      S.report.lines = lines;
+    }
     var ch2End = S.ch2Start !== null ? S.ch2Start + CH2_WEEKS : null;
     if(S.gold < 0){ S.over = {win:false, why:"金が尽きた。"}; }
     else if(S.folk <= 0){ S.over = {win:false, why:"前線が崩れた。業を背負わされた街に、戦を支える者が残っていない。"}; }
@@ -1538,7 +1548,7 @@
         (full ? '<span class="odds">枠がいっぱい。下で誰かとの契約を切れば空く</span>' : '') + '</div></div>';
     });
     var fl = S.flute ? '<div class="row"><div class="devil-name">ソロモンの笛 <span class="devil-meta">柱たちを縛った者の笛</span></div>' +
-      '<div class="devil-meta">持っているあいだ、雇える数に枠が無い。呼ぶたび・抱えているあいだの嫌疑は、そのまま付く。</div>' +
+      '<div class="devil-meta">持っているあいだ、雇える数に枠が無い。嫌疑はそのまま付くが、査察が来れば雇った柱が弾き返す(いちばん大きな軍団の柱が、代わりに去る)。' + (S.repels ? ' 弾き返した査察 ' + S.repels + ' 回。' : '') + '</div>' +
       '<div class="acts">' + (S.fluteBlown ? '<span class="odds">吹いた。72 柱すべてが、呼べる者に並んでいる。</span>'
         : '<button class="primary" data-act="flute">笛を吹く</button><span class="odds">一度だけ。会っていない柱も、章を問わず呼べるようになる。</span>') + '</div></div>' : '';
     var cs = '<div class="row"><div class="devil-meta">契約中 ' + S.contracts.length + ' / ' + (S.flute ? "枠なし(笛)" : cap()) + '</div>' +
