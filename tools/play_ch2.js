@@ -10,26 +10,10 @@
 "use strict";
 const fs = require("fs");
 const [file, seedArg, mode, out, gamesArg] = process.argv.slice(2);
-const html = fs.readFileSync(file, "utf8");
-let src = html.split("<script>")[1].split("</script>")[0];
-const dm = html.match(/<script type="application\/json" id="devils-data">([^<]*)<\/script>/);
-(process.env.OVR || "").split(",").filter(Boolean).forEach(kv => {
-  const [k, v] = kv.split("=");
-  const re = new RegExp("(" + k + " = )[-0-9.]+");
-  if (!re.test(src)) throw new Error("no constant " + k);
-  src = src.replace(re, "$1" + v);
-});
-src = src.replace("function render(){", "function render(){ if(globalThis.__NORENDER) return;");
-src = src.replace("  start(null);\n})();", "  globalThis.__G = {get S(){return S;}, set S(v){S=v;}, get uid(){return uid;}, fresh:fresh, newWeek:newWeek, buy:buy, appraise:appraise, toShelf:toShelf, toMarket:toMarket, endWeek:endWeek, apprCost:apprCost, holdItem:holdItem, contract:contract, cut:cut, goTown:goTown, discard:discard, tier:tier, tierLv:tierLv, isCursed:isCursed, cap:cap, devil:devil, leads:leads, callable:callable, setBid:setBid, itemOfVice:itemOfVice, refuse:refuse};\n})();");
-if (!src.includes("__G")) throw new Error("hook");
-function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const dummy = () => ({ style: {}, dataset: {}, textContent: "", innerHTML: "", className: "", hidden: false, addEventListener() {}, remove() {}, appendChild() {}, focus() {}, closest() { return null; } });
-globalThis.document = { getElementById: id => id === "devils-data" ? Object.assign(dummy(), { textContent: dm[1] }) : dummy(), querySelector: () => null, createElement: dummy, addEventListener() {}, body: { appendChild() {} } };
-globalThis.window = { scrollTo() {} };
-globalThis.localStorage = { setItem() {}, getItem() { return null; } };
-globalThis.__NORENDER = true;
-(0, eval)(src);
-const G = globalThis.__G;
+const { loadEngine, mulberry } = require("./load_engine");
+const consts = {};
+(process.env.OVR || "").split(",").filter(Boolean).forEach(kv => { const [k, v] = kv.split("="); consts[k] = v; });
+const G = loadEngine(file, consts);
 
 const BID = process.env.NOBID ? 0 : 1;
 // naive Bayes over the shop's own record of unknown offers whose nature became known
@@ -47,7 +31,7 @@ function looksCursed(S, o) {
   return odds > +(process.env.READ_ODDS || 1);
 }
 function play(seed, verbose) {
-  Math.random = mulberry(seed);
+  G.RNG.next = mulberry(seed);
   G.S = G.fresh("normal"); G.newWeek();
   let guard = 0;
   const stopW = +(process.env.STOP_WEEK || 0);
@@ -83,7 +67,7 @@ function play(seed, verbose) {
       if (G.isCursed(st)) {
         if (st.hold) continue;
         let m = mode;
-        if (mode === "mix") m = (G.tier("T2") ? S.folk > 45 : Math.random() < 0.5) ? "push" : "hold";
+        if (mode === "mix") m = (G.tier("T2") ? S.folk > 45 : G.RNG.next() < 0.5) ? "push" : "hold";
         if (m === "push") G.toShelf(st.id, Math.round(st.item.look * 0.8));
         else if (m === "hold") G.holdItem(st.id);
         else G.discard(st.id);

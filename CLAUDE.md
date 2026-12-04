@@ -33,6 +33,7 @@
 | `docs/handoff.md` | ここまでの経緯、決まったこと、未決のこと |
 | `design/devils/devils.json` | 悪魔の側のデータ(72柱・20の規則・数)。**正はここ**。試作へは `tools/embed_devils.js` で流し込む |
 | `tools/sim.js` / `tools/play_ch2.js` | 試作そのものを Node で回す(第一章だけ / 第二章まで)。`tools/devil_sim.js` は抽象模型 |
+| `tools/load_engine.js` | 試作の `<script id="engine">`(ゲームの中身・画面なし)だけを Node の別の文脈で読む。sim.js と play_ch2.js が使う |
 
 まず `docs/handoff.md` を読むと、どこまで決まっていて次に何をするかが分かります。
 
@@ -50,6 +51,9 @@
 2. **`[hidden]{display:none!important}`** — `.priceset` が `display:flex` を持つので、作者スタイルが UA の `[hidden]` 規則に勝ってしまう。値付け欄が最初から開きっぱなしになる
 
 Artifact 専用の `window.claude.hot` フックは外してあります。
+
+5. **スクリプトは2つに分かれている**(2026-12-04・S0)。`<script id="engine">` がゲームの中身で、DOM に触らない(画面へは `UI.note/render/save/scrollTop` の口だけ)。その下の `<script>` が画面。エンジンに `document` や `window` を書かない。
+6. **乱数は `rand()` だけ**(seed つきの mulberry32・状態 `RS` はセーブに入る)。`Math.random` を使わない。試験の道具は `RNG.next` に自分の生成器を差し込む。画面の描画で乱数を引かない(引くと、描いた回数で先の展開が変わる)。
 
 3. **`<script type="application/json" id="devils-data">` の中身は手で直さない。** 正は `design/devils/devils.json` で、`node tools/embed_devils.js` で流し込む(`--check` でずれを検査)。規則の文・説話は流し込まない(画面にもソースにも出さない)
 4. **画面に出す文で裏の規則を言わない。** 「売れば業が移る」「取り立ては遅れて来る」などは規則そのもの。画面は現象(災難・街の便り)と柱の口ぶりだけ。統計は帳場の記録から数えられるものだけ(`design/devils-progression.md` 10 節)

@@ -1,10 +1,9 @@
 // Plays the REAL prototype script (prototype/ledger.html) in Node with the DOM
 // stubbed out, N games per policy, and prints win rates.
 //   node tools/sim.js <ledger.html> [games=2000] [key=value ...]
-// key=value pairs rewrite constants in the script text before it runs
+// key=value pairs rewrite constants in the engine text before it runs
 // (START_GOLD, GOAL, POWER_SCALE, ...), so a tuning can be tried without
-// editing the file. The IIFE is opened up with one injected line that hands
-// the internals to the harness.
+// editing the file. The engine block runs alone (tools/load_engine.js).
 "use strict";
 const fs = require("fs");
 const file = process.argv[2];
@@ -12,28 +11,11 @@ const N = +(process.argv[3] || 2000);
 const over = {};
 process.argv.slice(4).forEach(a => { const [k, v] = a.split("="); over[k] = v; });
 
-const html = fs.readFileSync(file, "utf8");
-let src = html.split("<script>")[1].split("</script>")[0];
-const dm = html.match(/<script type="application\/json" id="devils-data">([^<]*)<\/script>/);
-const devilsText = dm ? dm[1] : "";
-for (const k of Object.keys(over)) {
-  if (k === "DIFFS" || k === "MELT") continue;
-  const re = new RegExp("(\\b" + k + "\\s*=\\s*)[-0-9.]+");
-  if (!re.test(src)) { console.error("no constant " + k); process.exit(1); }
-  src = src.replace(re, "$1" + over[k]);
-}
-src = src.replace("function render(){", "function render(){ if(globalThis.__NORENDER) return;");
-src = src.replace("  start(null);\n})();", "  globalThis.__G = {get S(){return S;}, set S(v){S=v;}, fresh:fresh, newWeek:newWeek, buy:buy, appraise:appraise, toShelf:toShelf, toMarket:toMarket, endWeek:endWeek, apprCost:apprCost, lv:lv, RENT:RENT, WAGE:WAGE};\n})();");
-if (!src.includes("__G")) { console.error("hook not injected"); process.exit(1); }
-
-function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const dummy = () => ({ style: {}, dataset: {}, textContent: "", innerHTML: "", className: "", hidden: false,
-  addEventListener() {}, remove() {}, appendChild() {}, focus() {}, closest() { return null; } });
-globalThis.document = { getElementById: id => id === "devils-data" ? Object.assign(dummy(), { textContent: devilsText }) : dummy(), querySelector: () => null, createElement: dummy, addEventListener() {}, body: { appendChild() {} } };
-globalThis.window = { scrollTo() {} };
-globalThis.__NORENDER = true;
-(0, eval)(src);
-const G = globalThis.__G;
+const { loadEngine, mulberry } = require("./load_engine");
+const consts = {};
+for (const k of Object.keys(over)) if (k !== "DIFFS" && k !== "MELT") consts[k] = over[k];
+let G;
+try { G = loadEngine(file, consts); } catch (e) { console.error(e.message); process.exit(1); }
 
 const POLICIES = {
   "blind (buy every unknown at 90%)":        { needEst: false, ground: false },
@@ -42,7 +24,7 @@ const POLICIES = {
 };
 
 function playOne(pol, seed, diff) {
-  Math.random = mulberry(seed);
+  G.RNG.next = mulberry(seed);
   G.S = G.fresh(diff); G.newWeek();
   const stat = { windfall: 0, maxDepth: 1, weapons: 0, deep: 0, g3: null };
   let guard = 0;
