@@ -1,0 +1,94 @@
+{
+  "schema": "entities/houses/1",
+  "note": "迷宮都市の6商会(法人格)。正はこのファイル。試作へは node tools/embed_houses.js で流し込む(note と why は流し込まない)。設計= design/persona-scales.md §2・§4.2。値は手で置いた仮の値で、遊んでから直す。",
+  "provenance": {"classification": "fictional", "author": "claude", "revision": 1, "date": "2026-12-04"},
+  "houses": [
+    {
+      "id": "player", "name": "あなたの店", "ai": false,
+      "charter": {"text": "迷宮から上がった品を買い取り、捌く"}
+    },
+    {
+      "id": "gin", "name": "銀秤屋", "ai": true, "from_chapter": 1,
+      "d": "大通りの競合の商会。何でも買い、訳ありも捌く。",
+      "charter": {"text": "何でも買う。訳ありも捌く。", "rules": {}},
+      "assets": {"gold": 1800, "income": 260, "keep": 0.25},
+      "trade": {"normal": 0.74, "cursed": 0.52, "sells_after": 2, "sell_normal": 0.95, "sell_cursed": 0.70},
+      "posts": [{"id": "buyer", "actions": ["bid", "no_action"]}],
+      "persons": [
+        {"id": "gin_rotz", "name": "番頭ロッツ", "post": "buyer",
+         "values": {"competence": 0.6, "greed": 0.30, "spite": 0.7},
+         "commitments": [{"id": "g1", "type": "charter", "text": "何でも買う", "weight": 0.7},
+                         {"id": "g2", "type": "personal", "text": "大通りで一番の店でいたい", "weight": 0.8}],
+         "tensions": [{"commitments": ["g1", "g2"], "text": "儲けの薄い品でも、あの店に取られるのは癪"}],
+         "why": "競りで負け続けると意地で高く張る。張りすぎて翌週は懐が寂しい"}
+      ],
+      "relations": [{"to": "player", "rivalry": 0.0}],
+      "busy_when": "priceWar"
+    },
+    {
+      "id": "mira", "name": "灰のミラ", "ai": true, "from_chapter": 1,
+      "d": "自分で使う武器だけを競る。",
+      "charter": {"text": "自分で使う武器だけ。呪われた物は持たない。", "rules": {"weapons_only": true, "no_cursed": true}},
+      "assets": {"gold": 700, "income": 110, "keep": 0.10},
+      "trade": {"normal": 0.80, "cursed": 0, "sells_after": null, "uses": true},
+      "posts": [{"id": "buyer", "actions": ["bid", "no_action"]}],
+      "persons": [
+        {"id": "mira", "name": "ミラ", "post": "buyer",
+         "values": {"competence": 0.75, "greed": 0.05, "spite": 0.1},
+         "commitments": [{"id": "m1", "type": "charter", "text": "使う物にしか金を出さない", "weight": 0.9}],
+         "tensions": [],
+         "why": "値踏みは正確で、欲しい物には相場いっぱいまで出す。懐は浅い"}
+      ],
+      "relations": [{"to": "player", "rivalry": 0.0}]
+    },
+    {
+      "id": "nez", "name": "古物商ネズ", "ai": true, "from_chapter": 1,
+      "d": "安くしか買わない。",
+      "charter": {"text": "安く買えた物だけを置く。", "rules": {}},
+      "assets": {"gold": 600, "income": 90, "keep": 0.30},
+      "trade": {"normal": 0.46, "cursed": 0.20, "sells_after": 3, "sell_normal": 0.85, "sell_cursed": 0.45},
+      "posts": [{"id": "buyer", "actions": ["bid", "no_action"]}],
+      "persons": [
+        {"id": "nez", "name": "ネズ", "post": "buyer",
+         "values": {"competence": 0.5, "greed": 0.60, "spite": 0.0},
+         "commitments": [{"id": "n1", "type": "charter", "text": "高くは買わない", "weight": 0.9}],
+         "tensions": [],
+         "why": "決して張り合わない。誰も来ない週にだけ拾う"}
+      ],
+      "relations": [{"to": "player", "rivalry": 0.0}]
+    },
+    {
+      "id": "dboy", "name": "D-BOY", "ai": true, "from_chapter": 1, "absent_on_diff": "dboy",
+      "d": "訳ありの品ばかり集める。売っているところは見たことがない。",
+      "charter": {"text": "訳ありの品だけを集める。売らない。", "rules": {"cursed_only": true}},
+      "assets": {"gold": 1500, "income": 220, "keep": 0.05},
+      "trade": {"normal": 0, "cursed": 0.66, "sells_after": null, "keeps": true},
+      "posts": [{"id": "buyer", "actions": ["bid", "no_action"]}],
+      "persons": [
+        {"id": "dboy", "name": "D-BOY", "post": "buyer",
+         "values": {"competence": 1.0, "greed": 0.0, "spite": 0.0},
+         "commitments": [{"id": "d1", "type": "charter", "text": "行き場のない業を預かる", "weight": 1.0}],
+         "tensions": [],
+         "why": "業が見えるので見立ては正確。金は預かった業の量で決まる(いまは一定の稼ぎで代える)"}
+      ],
+      "relations": [{"to": "player", "rivalry": 0.0}]
+    },
+    {
+      "id": "kanawa", "name": "金輪屋(仮)", "ai": true, "from_chapter": 2,
+      "d": "国と組んだ御用の大店。武具を軍へ納める。訳ありは扱わない。",
+      "charter": {"text": "国の御用を務める。武具を軍へ。呪物は扱わない(嫌疑を招く)。", "rules": {"no_cursed": true}},
+      "assets": {"gold": 5000, "income": 560, "keep": 0.35},
+      "trade": {"normal": 0.55, "weapon": 0.84, "cursed": 0, "sells_after": 1, "sell_normal": 1.0},
+      "posts": [{"id": "buyer", "actions": ["bid", "no_action"]}],
+      "persons": [
+        {"id": "kanawa_irma", "name": "手代イルマ", "post": "buyer",
+         "values": {"competence": 0.8, "greed": 0.30, "spite": 0.2},
+         "commitments": [{"id": "k1", "type": "charter", "text": "武具を切らさず軍へ納める", "weight": 0.9},
+                         {"id": "k2", "type": "charter", "text": "訳ありには手を出さない", "weight": 1.0}],
+         "tensions": [],
+         "why": "武器には厚く、ほかには薄く張る。懐は深いが、手元に残す額を決めている"}
+      ],
+      "relations": [{"to": "player", "rivalry": 0.1}]
+    }
+  ]
+}

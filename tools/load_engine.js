@@ -14,17 +14,24 @@ function engineText(file) {
   const m = html.match(/<script id="engine">([\s\S]*?)<\/script>/);
   if (!m) throw new Error("no <script id=\"engine\"> block in " + file);
   const dm = html.match(/<script type="application\/json" id="devils-data">([^<]*)<\/script>/);
-  return { src: m[1], devils: dm ? dm[1] : "" };
+  const hm = html.match(/<script type="application\/json" id="houses-data">([^<]*)<\/script>/);
+  return { src: m[1], devils: dm ? dm[1] : "", houses: hm ? hm[1] : "" };
 }
 
 function loadEngine(file, overrides) {
-  let { src, devils } = engineText(file);
+  let { src, devils, houses } = engineText(file);
+  // only the code part of a line counts (a "// K=1" in a comment is not the constant)
+  const lines = src.split("\n");
   for (const [k, v] of Object.entries(overrides || {})) {
     const re = new RegExp("(\\b" + k + "\\s*=\\s*)[-0-9.]+");
-    if (!re.test(src)) throw new Error("no constant " + k);
-    src = src.replace(re, "$1" + v);
+    const i = lines.findIndex(l => re.test(l.split("//")[0]));
+    if (i < 0) throw new Error("no constant " + k);
+    const cut = lines[i].indexOf("//");
+    const code = cut < 0 ? lines[i] : lines[i].slice(0, cut);
+    lines[i] = code.replace(re, "$1" + v) + (cut < 0 ? "" : lines[i].slice(cut));
   }
-  const ctx = vm.createContext({ console, DEVILS_TEXT: devils });
+  src = lines.join("\n");
+  const ctx = vm.createContext({ console, DEVILS_TEXT: devils, HOUSES_TEXT: houses });
   vm.runInContext(src, ctx, { filename: file + "#engine" });
   return ctx;
 }
