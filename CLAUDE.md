@@ -34,6 +34,7 @@
 | `design/devils/devils.json` | 悪魔の側のデータ(72柱・20の規則・数)。**正はここ**。試作へは `tools/embed_devils.js` で流し込む |
 | `tools/sim.js` / `tools/play_ch2.js` | 試作そのものを Node で回す(第一章だけ / 第二章まで)。`tools/devil_sim.js` は抽象模型 |
 | `design/entities/houses.json` | 競りの 6 商会(法人格)のデータ。**正はここ**。試作へは `tools/embed_houses.js` で流し込む(`--check` でずれを検査) |
+| `tools/model_situations.js` / `tools/model_run.js` / `tools/model_score.js` | 商会の判断を言語モデルに解かせる比較(設計 §8.1)。固定の局面(`runs/model-compare/situations.json`)→ Ollama のモデルに聞く(`OLLAMA_HOST` で宛先・答えは `runs/model-compare/<model>.jsonl`)→ エンジンの検査器で採点し L1 と並べる。役の指示は `design/measure/house_prompt.md` |
 | `tools/houses_check.js` / `tools/houses_compare.js` / `tools/drive.js` | 商会の層の試験(再生・検査器・見える範囲) / 固定ルール(A)と商会(C)の比較 / 両方が使う素朴な店主 |
 | `tools/load_engine.js` | 試作の `<script id="engine">`(ゲームの中身・画面なし)だけを Node の別の文脈で読む。sim.js と play_ch2.js が使う |
 
