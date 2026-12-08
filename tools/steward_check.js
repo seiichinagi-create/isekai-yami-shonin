@@ -7,6 +7,7 @@
 //               pricing an unappraised item, a throw) change nothing and the game runs on
 //   4 honest:   an honest steward never pockets anything and never books more than the tag
 //   5 dismiss:  closing the till shows what is missing, the next steward comes a week later
+//               and keeps the shopkeeper's orders
 // catch test (the S2 exit condition): the same games with the steward forced honest / skim /
 // bury; a reader that sees only what the shopkeeper sees (the steward's book, the shelf tags,
 // the visitors) flags a steward:
@@ -91,7 +92,9 @@ BAD.forEach((bad, k) => {
       everyWeek(E) {
         const S = E.S;
         if (!fired && S.steward && S.book.length >= 3) {
-          firstId = S.steward.id; shortSeen = S.steward.pocket; gone = S.week;
+          firstId = S.steward.id; gone = S.week;
+          E.stewardOrder("hold");
+          shortSeen = S.steward.pocket;
           E.dismissSteward(); fired = true;
           ok(S.steward === null && S.stewardGone.length === 1 && S.stewardGone[0].short === shortSeen, "seed " + i + ": dismissal did not close the till");
         }
@@ -102,6 +105,7 @@ BAD.forEach((bad, k) => {
     if (hiredAt !== null) {
       ok(hiredAt === gone + 1, "seed " + i + ": next steward came in week " + hiredAt + ", not " + (gone + 1));
       ok(E.S.stewardPast[1] !== firstId, "seed " + i + ": the same steward was hired again");
+      ok(!E.S.steward || E.S.steward.orders.curse === "hold", "seed " + i + ": the next steward did not keep the shopkeeper's orders");
     }
   }
   ok(tried > 0, "no game reached a dismissal");

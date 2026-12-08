@@ -155,6 +155,11 @@
 
   /* ---- week report ---- */
   .report{padding:14px}
+  .book{width:100%;border-collapse:collapse;font-size:12px}
+  .book th,.book td{padding:5px 6px;text-align:right;border-bottom:1px dotted var(--rule-soft);white-space:nowrap}
+  .book th{font-weight:500;color:var(--muted);font-size:10px;letter-spacing:.08em}
+  .book th:first-child,.book td:first-child{text-align:left}
+  .book-wrap{overflow-x:auto;padding:4px 14px 12px}
   .line{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dotted var(--rule-soft);font-size:13px}
   .line:last-of-type{border-bottom:0}
   .line .amt{font-weight:600;white-space:nowrap}
@@ -246,6 +251,12 @@
     <h2>持ち込み</h2>
     <p class="sub" id="offers-sub">言い値はあちらの見立て。こちらの見立てと食い違うところに儲けがある。</p>
     <div class="sheet" id="offers"></div>
+  </section>
+
+  <section id="sec-steward" hidden>
+    <h2>番頭</h2>
+    <p class="sub">第二章から、店の持ち込み・鑑定・値付け・処分は番頭が週の締めに捌く。あなたが見られるのは番頭の帳面と、店に並んだ値札と、帳場の様子だけ。</p>
+    <div class="sheet" id="steward"></div>
   </section>
 
   <section>
@@ -1263,14 +1274,14 @@
     if(!pool.length) return;
     var p = pick(pool), v = p.values;
     var cheat = rand() < Math.min(0.9, CHEAT_BASE * v.greed * (1 - v.loyalty)) ? p.temptation : null;
-    S.steward = {id:p.id, since:S.week, cheat:cheat, pocket:0, back:[], orders:{curse:"burn"}};
+    S.steward = {id:p.id, since:S.week, cheat:cheat, pocket:0, back:[], orders:{curse:S.stewardCurse || "burn"}};   // 言いつけは店主のもの。次の番頭にも引き継ぐ
     past.push(p.id);
     if(!S.book) S.book = [];
   }
   // 店主の動詞: 言いつけを変える / 辞めさせる(その週は店を閉め、翌週に次の番頭が来る)
   function stewardOrder(curse){
     if(!S.steward || ["burn", "hold", "sell"].indexOf(curse) < 0) return;
-    S.steward.orders.curse = curse; render(); save();
+    S.steward.orders.curse = curse; S.stewardCurse = curse; render(); save();
   }
   function dismissSteward(){
     if(!S.steward) return;
@@ -1732,11 +1743,11 @@
               '<div class="fig"><span class="k">言い値</span><span class="v num ask">' + g(o.ask) + ' G</span></div>' +
               '<div class="fig"><span class="k">' + (o.unknown ? "こちらの見立て" : "正価") + '</span><span class="v num est">' + estLine(o) + '</span></div>' +
             '</div>' +
-            '<div class="acts">' +
+            (stewardShop() ? '' : '<div class="acts">' +
               '<button class="primary" data-act="buy" data-id="' + o.id + '">言い値で買う</button>' +
               '<button data-act="haggle" data-id="' + o.id + '">値切る</button>' +
               '<button class="quiet" data-act="refuse" data-id="' + o.id + '">断る</button>' +
-            '</div>' +
+            '</div>') +
             '<div class="haggle" id="hg-' + o.id + '" hidden></div>' +
           '</div>' +
         '</div>' +
@@ -1825,8 +1836,9 @@
         acts += '<button class="danger" data-act="discard" data-id="' + st.id + '">処分する（30 G）</button>';
       }
       acts += '</div>';
+      if(stewardShop()) acts = '';
 
-      var setter = (st.revealed && st.shelf == null)
+      var setter = (!stewardShop() && st.revealed && st.shelf == null)
         ? '<div class="priceset" id="ps-' + st.id + '" hidden>' +
             '<input type="number" id="pi-' + st.id + '" value="' + valOf(st) + '" min="1" step="5" aria-label="店頭価格">' +
             '<button class="primary" data-act="setprice" data-id="' + st.id + '">この値で並べる</button>' +
@@ -1854,6 +1866,57 @@
     inp.addEventListener("input", upd);
     upd();
     inp.focus();
+  }
+
+  /* ---- 番頭(STEWARD_MODE) ---- */
+  function stewardShop(){ return !!(S.stewardMode && S.chapter >= 2); }
+  var ORDER_LABEL = {burn:"呪物は炉へ", hold:"呪物は抱えておく", sell:"呪物は伏せて売る"};
+  function renderSteward(){
+    var sec = document.getElementById("sec-steward");
+    sec.hidden = !stewardShop();
+    document.getElementById("offers-sub").textContent = stewardShop()
+      ? "番頭が週の締めに捌く。あなたは見ているだけ。"
+      : "言い値はあちらの見立て。こちらの見立てと食い違うところに儲けがある。";
+    document.getElementById("stock-sub").textContent = stewardShop()
+      ? "店の品と値札。値付けも処分も番頭がする。"
+      : "未鑑定の品は店頭に出せない。市場は引き取るが、危険の分だけ値を引く。呪われた品は市場が引き取らない。呪いを伏せて店頭に出すか、抱えておくか、炉に入れるか。";
+    if(sec.hidden) return;
+    var el = document.getElementById("steward"), sw = S.steward, h = "";
+    if(sw){
+      var d = stewardDef(sw.id);
+      h += '<div class="row"><div class="devil-name">' + esc(d ? d.name : "番頭") + ' <span class="devil-meta">第' + sw.since + '週から</span></div>' +
+        (d && d.commitments ? '<div class="item-note">' + d.commitments.map(function(c){ return esc(c.text); }).join("。") + '。</div>' : '') +
+        '<div class="acts">' + ["burn", "hold", "sell"].map(function(k){
+          return '<button' + (sw.orders.curse === k ? ' class="primary"' : '') + ' data-act="order" data-order="' + k + '">' + ORDER_LABEL[k] + '</button>';
+        }).join("") + '<button class="danger" style="margin-left:auto" data-act="fire">辞めさせる(帳場を締める)</button></div>' +
+        '<div class="item-note">辞めさせると、その週は店を閉める。次の番頭は翌週に来る。</div></div>';
+    } else {
+      h += '<div class="row"><div class="item-note">番頭がいない。今週の持ち込みは誰も捌かない。' +
+        (S.stewardNext != null ? '第' + S.stewardNext + '週に次の番頭が来る。' : '') + '</div></div>';
+    }
+    var rows = (S.book || []).slice().reverse();
+    if(rows.length){
+      var cur = sw ? rows.filter(function(r){ return r.steward === sw.id; }) : [];
+      var fair = cur.filter(function(r){ return !r.priceWar && r.sold; });
+      var tag = 0, got = 0, n = 0;
+      fair.forEach(function(r){ tag += r.listed; got += r.got; n += r.sold; });
+      h += '<div class="book-wrap"><table class="book"><tr><th>週</th><th>番頭</th><th>買い(払い)</th><th>鑑定(呪物)</th><th>炉</th><th>抱え</th><th>売れた</th><th>値札</th><th>入金</th><th>率</th></tr>' +
+        rows.map(function(r){
+          var dd = stewardDef(r.steward);
+          return '<tr><td>' + r.w + (r.priceWar ? '<span class="chip warn">値下げ合戦</span>' : '') + '</td><td>' + esc(dd ? dd.name.replace("番頭", "") : "") + '</td><td class="num">' + r.bought + (r.bought ? '(' + g(r.paid) + ')' : '') +
+            '</td><td class="num">' + r.appraised + (r.appraised ? '(' + r.cursedFound + ')' : '') + '</td><td class="num">' + r.burned +
+            '</td><td class="num">' + r.held + '</td><td class="num">' + r.sold + '</td><td class="num">' + g(r.listed) + '</td><td class="num">' + g(r.got) +
+            '</td><td class="num">' + (r.listed ? Math.round(100 * r.got / r.listed) + "%" : "―") + '</td></tr>';
+        }).join("") + '</table>' +
+        (n ? '<div class="item-note" style="margin-top:8px">いまの番頭のこれまで(値下げ合戦の週を除く): 売れた ' + n + ' 点、値札 ' + g(tag) + ' G に対して入金 ' + g(got) + ' G(' + Math.round(100 * got / tag) + '%)。値切られることはある。</div>' : '') +
+        '</div>';
+    }
+    (S.stewardGone || []).forEach(function(x){
+      var dd = stewardDef(x.id);
+      h += '<div class="row"><div class="item-note">' + esc(dd ? dd.name : "番頭") + '(第' + x.from + '〜' + x.to + '週)― 帳場を締めたら' +
+        (x.short > 0 ? ' <strong>' + g(x.short) + ' G 合わなかった</strong>。' : '合っていた。') + '</div></div>';
+    });
+    el.innerHTML = h;
   }
 
   function renderReport(){
@@ -2126,7 +2189,7 @@
     document.getElementById("foreword-2").hidden = S.chapter < 2;
     document.getElementById("goal-line-2").innerHTML = CH2_WEEKS + "週のうちに " + g(CH2_GOAL) + " G";
 
-    renderOffers(); renderLots(); renderVisitors(); renderTown(); renderStock(); renderReport(); renderStats(); renderNotes(); renderEye();
+    renderSteward(); renderOffers(); renderLots(); renderVisitors(); renderTown(); renderStock(); renderReport(); renderStats(); renderNotes(); renderEye();
 
     var hint = document.getElementById("foot-hint");
     var remain = S.chapter >= 2 ? S.ch2Start + CH2_WEEKS - S.week : WEEKS - S.week + 1;
@@ -2217,6 +2280,7 @@
       if(typeof S.depth !== "number"){ S.depth = 1; S.estOff = 0; }
       // 業と悪魔の側を入れる前のセーブ。欄を足すだけ
       upgrade(S);
+      if(S.stewardMode) STEWARD_MODE = 1;   // 番頭つきで始めたゲームは、URL を問わず番頭つきで続ける
       // アイテム参照を復元（保存時はオブジェクトのコピーになっている）
       return true;
     }catch(e){ return false; }
@@ -2251,6 +2315,8 @@
     } else if(act === "town"){ var cp = document.getElementById("caravan-pick"); goTown(cp ? +cp.value : undefined);
     } else if(act === "bid"){ var lr = document.getElementById("lr-" + id); if(lr) setBid(id, +lr.value);
     } else if(act === "unbid"){ clearBid(id);
+    } else if(act === "order"){ stewardOrder(b.dataset.order);
+    } else if(act === "fire"){ dismissSteward();
     }
   });
   // 帳面の書き込み。打つたびに保存し、描き直さない(入力中のカーソルを壊さない)
@@ -2271,6 +2337,7 @@
     render();
   }
   if(/[?&]houses=1\b/.test(location.search)) HOUSE_MODE = 1;   // 6商会の競りを試す(新しいゲームから)
+  if(/[?&]steward=1\b/.test(location.search)) STEWARD_MODE = 1;   // 第二章から番頭に店を任せる(新しいゲームから)
   UI.note = note; UI.render = render; UI.save = save;
   UI.scrollTop = function(){ window.scrollTo({top:0, behavior:"smooth"}); };
   start(null);
