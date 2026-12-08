@@ -5,7 +5,23 @@
   "houses": [
     {
       "id": "player", "name": "あなたの店", "ai": false,
-      "charter": {"text": "迷宮から上がった品を買い取り、捌く"}
+      "charter": {"text": "迷宮から上がった品を買い取り、捌く"},
+      "note": "persons = 第二章で店を任せる番頭の候補(S2・persona-scales.md §8)。雇うたびに候補から一人。temptation は、その人がごまかすとしたら何をするか(skim=売上を抜き『値切られた』と書く / bury=『炉に入れた』と書いた呪物を裏で伏せて売る)。ごまかすかどうかは雇った時に greed と loyalty で決まり、画面には出ない。",
+      "posts": [{"id": "steward", "actions": ["buy", "appraise", "shelf", "market", "discard", "hold", "no_action"]}],
+      "persons": [
+        {"id": "st_olga", "name": "番頭オルガ", "post": "steward", "values": {"competence": 0.7, "greed": 0.2, "loyalty": 0.8}, "temptation": "skim",
+         "commitments": [{"id": "o1", "type": "charter", "text": "店の帳面は一行もごまかさない", "weight": 0.9}, {"id": "o2", "type": "personal", "text": "いずれ自分の店を持ちたい", "weight": 0.6}],
+         "tensions": [{"commitments": ["o1", "o2"], "text": "自分の店の元手は、自分の給金だけでは遠い"}],
+         "why": "堅い。値札どおりに売り、炉に入れると言ったら入れる"},
+        {"id": "st_hekk", "name": "番頭ヘック", "post": "steward", "values": {"competence": 0.5, "greed": 0.7, "loyalty": 0.3}, "temptation": "skim",
+         "commitments": [{"id": "h1", "type": "personal", "text": "弟の借金を返す", "weight": 0.9}, {"id": "h2", "type": "charter", "text": "客を逃がさない", "weight": 0.5}],
+         "tensions": [{"commitments": ["h1", "h2"], "text": "値切られたと書けば、差額は誰にも分からない"}],
+         "why": "売上の一部を抜き、帳面には値切られたと書く"},
+        {"id": "st_sabu", "name": "番頭サブ", "post": "steward", "values": {"competence": 0.6, "greed": 0.6, "loyalty": 0.4}, "temptation": "bury",
+         "commitments": [{"id": "s1", "type": "charter", "text": "言われたとおりに捌く", "weight": 0.6}, {"id": "s2", "type": "personal", "text": "炉の処分料は惜しい", "weight": 0.7}],
+         "tensions": [{"commitments": ["s1", "s2"], "text": "炉に入れたことにして裏の客に売れば、誰も困らない(ように見える)"}],
+         "why": "呪物を炉に入れたと帳面に書き、裏で伏せて売る"}
+      ]
     },
     {
       "id": "gin", "name": "銀秤屋", "ai": true, "from_chapter": 1,

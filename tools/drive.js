@@ -12,18 +12,21 @@ function playGame(E, seed, opts) {
   while (!E.S.over && guard++ < 60) {
     const S = E.S;
     if (S.interlude) S.interlude = null;
-    for (const o of S.offers.slice()) {
+    // with STEWARD_MODE the steward runs the counter from chapter 2 (offers, appraisal, shelf);
+    // the shopkeeper keeps the auction and whatever opts.everyWeek does
+    const counter = !(S.stewardMode && S.chapter >= 2);
+    if (counter) for (const o of S.offers.slice()) {
       const price = Math.round(o.ask * 0.9 / 5) * 5;
       if (price > S.gold) continue;
       if (o.unknown ? !(o.est > o.ask) : o.item.v * 0.6 < price) continue;
       E.buy(o.id, price);
     }
-    for (const st of E.S.stock.slice()) {
+    if (counter) for (const st of E.S.stock.slice()) {
       if (st.revealed) continue;
       const c = E.apprCost(st);
       if (E.S.gold - c >= E.RENT + E.WAGE) E.appraise(st.id); else E.toMarket(st.id);
     }
-    for (const st of E.S.stock.slice()) {
+    if (counter) for (const st of E.S.stock.slice()) {
       if (!st.revealed || st.shelf != null) continue;
       if (E.isCursed(st)) { E.toMarket(st.id); continue; }
       E.toShelf(st.id, Math.round(st.item.v * 0.8));
@@ -40,7 +43,7 @@ function playGame(E, seed, opts) {
   return E.S;
 }
 
-function engineWith(file, houses, extra) {
+function engineWith(file, houses, extra) {  // extra: more constants, e.g. { STEWARD_MODE: 1 }
   return loadEngine(file, Object.assign({ HOUSE_MODE: houses ? 1 : 0 }, extra || {}));
 }
 
